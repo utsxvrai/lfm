@@ -197,6 +197,7 @@ const incidents = collection("incidents", ({ slug, data, html, toc, readingTime:
     dek: data.dek ?? "",
     belief: data.belief ?? null,
     date,
+    published: data.published ? String(data.published) : null,
     year: Number(date.slice(0, 4)),
     company: data.company,
     kind: data.kind,

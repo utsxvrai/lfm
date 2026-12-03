@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const SITE = "https://learnfrommistakes.in";
+import { SITE } from "@/lib/site";
 
 /** Copy-link and share-on-X, for the sticky left column of an article. */
 export function ShareButtons({ title, path }: { title: string; path: string }) {

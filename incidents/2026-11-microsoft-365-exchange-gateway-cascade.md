@@ -1,5 +1,5 @@
 ---
-title: "A Windows defect shipped in July sat dormant until a busy Thursday took down most of Exchange Online's gateways"
+title: "A Windows defect shipped in July sat dormant until a busy Thursday, then cascaded through Exchange Online's gateways"
 dek: "A change on Microsoft 365's network gateway servers caused lock contention under heavy load. Planned maintenance, a Teams failover and the US morning peak finally supplied that load, and automatic traffic redistribution carried the failure from server to server and then region to region."
 belief: "Microsoft thought shifting Teams onto Exchange's gateway was routine. A latent defect spread failure to every region."
 date: 2026-11-12
@@ -8,17 +8,18 @@ kind: outage
 topics: [software-bug, cascading-failure, capacity, deploy]
 stack: [exchange-online, windows, microsoft-teams, outlook, load-balancing]
 impact: "Most users could not access their Exchange Online mailboxes through Outlook or other clients and email delivery was delayed, with knock-on failures in Teams, Copilot, SharePoint, OneDrive, Defender, Purview and other Microsoft 365 services."
+duration_min: 1430
 detected_by: alert
 rule: "Failover moves load, and if every destination shares the same latent defect, failover is how the defect spreads; cap how far automatic redistribution can reach."
 postmortem: https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf
-sources: [https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf, https://next.ink/wp-content/uploads/2026/11/PostIncidentReport.pdf, https://petri.com/microsoft-explains-microsoft-365-outage/]
+sources: [https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf, https://next.ink/wp-content/uploads/2026/11/PostIncidentReport.pdf, https://petri.com/microsoft-explains-microsoft-365-outage/, https://interviewready.io/blog/microsoft-outlook-outage-incident-report]
 ---
 
-# A Windows defect shipped in July sat dormant until a busy Thursday took down most of Exchange Online's gateways
+# A Windows defect shipped in July sat dormant until a busy Thursday, then cascaded through Exchange Online's gateways
 
-On Thursday, November 12, 2026, starting at [4:20 PM UTC](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf), most Microsoft 365 users couldn't get into their Exchange Online mailboxes through Outlook or any other client, and email delivery was delayed. Copilot, Teams, SharePoint, OneDrive, Defender, Purview and others broke wherever they depended on Exchange Online. At the lowest point, [more than 80% of servers](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf) in the network gateway fleet in front of Exchange Online were unresponsive.
+On Thursday, November 12, 2026, starting at [4:20 PM UTC](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf), most Microsoft 365 users couldn't get into their Exchange Online mailboxes through Outlook or any other client, and email delivery was delayed. Copilot, Teams, SharePoint, OneDrive, Defender, Purview and others broke wherever they depended on Exchange Online. At the lowest point, [more than 80% of servers](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf) were unresponsive, a figure the final report gives while describing the North American gateway fleet, and servers in [every region](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf) were affected.
 
-Microsoft says customers stopped seeing active impact at [4:10 PM UTC on Friday, November 13](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf), and the incident was declared resolved at 4:15 AM UTC on November 14. [No mail was lost](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf), and Microsoft says it was not a cyberattack and the change "was not caused by AI tooling."
+Microsoft says customers stopped seeing active impact at [4:10 PM UTC on Friday, November 13](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf), which Gaurav Sen's write-up counts as [23 hours and 50 minutes](https://interviewready.io/blog/microsoft-outlook-outage-incident-report), and the incident was declared resolved at 4:15 AM UTC on November 14. [No mail was lost](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf), and Microsoft says it was not a cyberattack and the change "was not caused by AI tooling."
 
 **A note on sources.** Microsoft's Post Incident Reports for this incident are PDFs, and the only copies reachable when this post was written were hosted by third parties, not by Microsoft. This post cites those mirrors: the final PIR dated November 20 [on 365fanatic.com](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf), and the preliminary PIR dated November 15 [on next.ink](https://next.ink/wp-content/uploads/2026/11/PostIncidentReport.pdf). Both carry Microsoft's incident IDs (EX1550543/MO1550821) and Microsoft's boilerplate, but I can't verify them against an original. Where the two differ, I say so.
 
@@ -37,6 +38,7 @@ All times UTC, from the [final PIR](https://www.365fanatic.com/wp-content/upload
 - **11:55 PM.** Servers returned to service stay healthy briefly, then go unresponsive again once they get traffic.
 - **Nov 13, 12:30–1:00 AM.** Connection negotiation identified as the problem: a process that establishes connections is being overwhelmed.
 - **7:20 AM.** Mitigation found and applied to part of the capacity: an update that reverts the defective change.
+- **11:00 AM.** Recovery actions completed across portions of the affected infrastructure in Asia Pacific.
 - **11:35 AM.** Europe back to healthy levels. Global Outlook on the web availability recovers at 2:17 PM.
 - **4:10 PM.** No more active customer impact.
 
@@ -97,9 +99,10 @@ The preliminary PIR ([Nov 15](https://next.ink/wp-content/uploads/2026/11/PostIn
 | Why ~14% of capacity was out | "an unrelated issue from the previous day" | routine operations while deploying the latest service version |
 | Time between Teams failover and outage | "Approximately fifteen hours" | "~16 hours" |
 | Why the failure crossed regions | normal bulkheads didn't stop it "due to a separate issue" | traffic management redirects to other regions when a region exhausts capacity |
+| What "more than 80% of servers" refers to | "across our fleet" | given in the paragraph on the North American server fleet |
 | The originating change | "a fix that was prepared specifically" for the gateways | "an update that was enabled" on the gateways |
 
-Petri's write-up of the preliminary report describes the disruption as lasting ["more than twelve hours"](https://petri.com/microsoft-explains-microsoft-365-outage/) and the cascade as affecting "roughly 80% of the fleet"; the PIRs themselves say "more than 80% of servers" at the lowest point.
+Petri's write-up of the preliminary report describes the disruption as lasting ["more than twelve hours"](https://petri.com/microsoft-explains-microsoft-365-outage/) and the cascade as affecting "roughly 80% of the fleet"; both PIRs say "more than 80% of servers" at the lowest point, scoped as in the table.
 
 ## How they fixed it
 
@@ -115,6 +118,9 @@ From the [final PIR](https://www.365fanatic.com/wp-content/uploads/2026/11/posti
 - **Recovery:** gradual traffic ramp-up and admission control when servers rejoin; controls to cut traffic by protocol, workload or region; better retry and back-off.
 - **Testing:** load testing on the newest, highest-core hardware with production-like traffic.
 - **Diagnosis:** better change auditing for Windows changes.
+- **Communication:** faster detection and automated notification. The first customer notification came [about 20 minutes after broad impact](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf).
+
+Not all of this has a date. Regional containment of traffic distribution, region-scoped Teams failover and faster notification are targeted for [the fourth quarter of calendar year 2026](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf); partitioned gateway pools and load testing on the newest hardware for the first quarter of 2027. Smaller fault zones and gradual ramp-up with admission control are marked TBD.
 
 ## The rule
 
@@ -127,3 +133,4 @@ And test on the hardware you actually run. A load test on older, smaller machine
 - [Microsoft, "Post Incident Report for Microsoft 365", EX1550543/MO1550821, report date November 20, 2026 (third-party copy on 365fanatic.com)](https://www.365fanatic.com/wp-content/uploads/2026/11/postincidentreport-mo1550821.pdf): the final PIR, with the four factors, cascade mechanism, recovery steps, timeline and action items. Not hosted by Microsoft.
 - [Microsoft, "Preliminary Post Incident Report for Microsoft 365", report date November 15, 2026 (third-party copy on next.ink)](https://next.ink/wp-content/uploads/2026/11/PostIncidentReport.pdf): the preliminary PIR, used here for the differences from the final report. Not hosted by Microsoft.
 - [Petri, "Microsoft 365 Outage: Microsoft Explains How Multiple Failures Triggered It"](https://petri.com/microsoft-explains-microsoft-365-outage/): press summary of the preliminary PIR.
+- [Gaurav Sen, InterviewReady, "Microsoft Outlook Outage Incident Report", 24 November 2026](https://interviewready.io/blog/microsoft-outlook-outage-incident-report): an independent explainer of the same report, with diagrams of the cascade and the thundering herd on restart. Used here for the stated 23 hours 50 minutes; its server-count examples are labelled illustrations, not Microsoft data.

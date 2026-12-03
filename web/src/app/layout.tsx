@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Analytics } from "@vercel/analytics/next";
 import { Amplitude } from "@/components/Amplitude";
+import { FEED_ALTERNATES, SITE } from "@/lib/site";
 
 const serif = Source_Serif_4({
   subsets: ["latin"],
@@ -19,7 +20,7 @@ const sans = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://learnfrommistakes.in"),
+  metadataBase: new URL(SITE),
   title: {
     default: "Learn From Mistakes — Utsav Rai",
     template: "%s — Learn From Mistakes",
@@ -29,9 +30,10 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Learn From Mistakes",
-    url: "https://learnfrommistakes.in",
+    url: SITE,
   },
   twitter: { card: "summary_large_image", creator: "@utsxvrai" },
+  alternates: FEED_ALTERNATES,
 };
 
 /**

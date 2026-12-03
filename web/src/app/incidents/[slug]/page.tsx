@@ -6,6 +6,8 @@ import { Avatar } from "@/components/Avatar";
 import { Toc } from "@/components/Toc";
 import { ShareButtons } from "@/components/ShareButtons";
 import { prettyDate } from "@/components/ArchiveRow";
+import { patternName, patternBySlug } from "@/lib/patterns";
+import { withFeed } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,9 +24,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.belief ?? `${post.title} — ${post.company}, ${post.year}`,
     description: post.dek,
-    alternates: { canonical: `/incidents/${post.slug}` },
-    openGraph: { title: post.belief ?? post.title, description: post.dek, type: "article" },
-    twitter: { title: post.belief ?? post.title, description: post.dek },
+    alternates: withFeed(`/incidents/${post.slug}`),
+    openGraph: {
+      title: post.belief ?? post.title,
+      description: post.dek,
+      type: "article",
+      url: `/incidents/${post.slug}`,
+      siteName: "Learn From Mistakes",
+    },
+    twitter: { card: "summary_large_image", title: post.belief ?? post.title, description: post.dek },
   };
 }
 
@@ -44,6 +52,7 @@ export default async function IncidentPage({ params }: Props) {
   const { newer, older } = incidentNeighbours(slug);
   const duration = formatTimeLost(post.durationMin);
   const showToc = post.toc.length >= 3;
+  const pattern = post.topics.length ? patternBySlug(post.topics[0]) : undefined;
   const extra = post.sources.filter((s) => s !== post.postmortem);
 
   return (
@@ -93,9 +102,9 @@ export default async function IncidentPage({ params }: Props) {
               {post.kind.replace(/-/g, " ")}
             </Link>
             {post.topics.map((t) => (
-              <a key={t} href={`/?topic=${t}`} className="chip no-underline">
-                {t}
-              </a>
+              <Link key={t} href={`/patterns/${t}`} className="chip no-underline" title={`Every ${patternName(t).toLowerCase()} incident`}>
+                {patternName(t)}
+              </Link>
             ))}
           </div>
 
@@ -165,6 +174,15 @@ export default async function IncidentPage({ params }: Props) {
             </>
           )}
         </aside>
+
+        {pattern && pattern.incidents.length > 1 && (
+          <Link href={`/patterns/${pattern.slug}`} className="more-like no-underline" data-lfm-nav="post-pattern">
+            <span className="more-like-k">More like this</span>
+            <span className="more-like-t">
+              {pattern.name} — {pattern.incidents.length} incidents, {pattern.companies.length} companies →
+            </span>
+          </Link>
+        )}
 
         <nav className="pager mt-8" aria-label="More stories">
           {older ? (

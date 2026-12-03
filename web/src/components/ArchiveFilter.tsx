@@ -307,6 +307,11 @@ export function ArchiveFilter({
                   </span>
                 </button>
               ))}
+              {f.topic && (
+                <a href={`/patterns/${f.topic}`} className="pill-link" data-lfm-nav="filter-pattern">
+                  See the pattern →
+                </a>
+              )}
               {pills.length > 1 && (
                 <button type="button" onClick={() => setF(EMPTY)}>
                   Clear all

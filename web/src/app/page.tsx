@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { archive, content, formatTimeLost } from "@/lib/content";
 import { ArchiveFilter } from "@/components/ArchiveFilter";
 import { Avatar } from "@/components/Avatar";
+import { withFeed } from "@/lib/site";
+
+export const metadata: Metadata = { alternates: withFeed("/") };
 
 export default function Home() {
   const entries = archive();
@@ -67,6 +71,9 @@ export default function Home() {
               ))}
             </ol>
             <p className="rank-note">Only incidents whose source states a duration.</p>
+            <Link href="/timeline" className="side-more" data-lfm-nav="sidebar-timeline">
+              Every incident on the timeline →
+            </Link>
           </section>
         )}
       </aside>

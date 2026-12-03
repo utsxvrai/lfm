@@ -26,6 +26,8 @@ export type Incident = {
   /** The wrong belief, phrased as people search for it; used for <title> and share cards. */
   belief: string | null;
   date: string;
+  /** When the write-up went live (frontmatter `published`); null for the original batch. */
+  published: string | null;
   year: number;
   company: string;
   kind: string;
@@ -129,5 +131,6 @@ export function formatTimeLost(minutes: number | null): string | null {
   if (minutes == null || minutes <= 0) return null;
   if (minutes < 60) return `${minutes} min`;
   const h = minutes / 60;
-  return Number.isInteger(h) ? `${h} hr` : `${h.toFixed(1)} hr`;
+  // 61 min -> "1 hr", 90 -> "1.5 hr", 1430 -> "24 hr"
+  return h < 10 ? `${h.toFixed(1).replace(/\.0$/, "")} hr` : `${Math.round(h)} hr`;
 }

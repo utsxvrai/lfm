@@ -1,0 +1,33 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const ITEMS = [
+  { href: "/", label: "Stories", nav: "nav-stories", match: (p: string) => p === "/" || p.startsWith("/incidents/") },
+  { href: "/patterns", label: "Patterns", nav: "nav-patterns", match: (p: string) => p.startsWith("/patterns") },
+  { href: "/timeline", label: "Timeline", nav: "nav-timeline", match: (p: string) => p.startsWith("/timeline") },
+];
+
+/** Section links; marks the one you're in. "Stories" hides on phones — the logo goes home. */
+export function SiteNav() {
+  const path = usePathname() ?? "/";
+  return (
+    <nav className="site-nav" aria-label="Sections">
+      {ITEMS.map((it) => {
+        const here = it.match(path);
+        return (
+          <Link
+            key={it.href}
+            href={it.href}
+            className={`no-underline${it.href === "/" ? " nav-home" : ""}`}
+            aria-current={here ? "page" : undefined}
+            data-lfm-nav={it.nav}
+          >
+            {it.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
