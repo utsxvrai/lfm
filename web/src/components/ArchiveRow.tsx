@@ -65,7 +65,7 @@ export function ArchiveRow({ entry, position }: { entry: ArchiveEntry; position?
           <span>{entry.readingTime} min read</span>
           <span aria-hidden="true">·</span>
           {entry.personal && <span className="chip chip-accent">personal</span>}
-          <span className="chip">{entry.kind.replace(/-/g, " ")}</span>
+          <span className={`chip chip-kind k-${entry.kind}`}>{entry.kind.replace(/-/g, " ")}</span>
           {entry.topics.slice(0, 2).map((t) => (
             <span key={t} className="chip">
               {t}
