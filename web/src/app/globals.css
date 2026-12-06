@@ -306,7 +306,7 @@ a {
 .shell {
   max-width: 96rem;
   margin-inline: auto;
-  padding: 0 1.5rem 6rem;
+  padding: 0 1.5rem 3rem;
 }
 
 @media (max-width: 720px) {
@@ -2527,5 +2527,100 @@ a.chip:hover {
     padding: 0.42rem 0.55rem;
     font-size: 0.8rem;
     text-overflow: ellipsis;
+  }
+}
+
+/* ------------------------------------------------------------- lessons */
+
+.rules-list {
+  display: grid;
+  gap: 0;
+  counter-reset: rule;
+}
+
+.rules-list li {
+  padding: 1rem 0 1rem 2.4rem;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  counter-increment: rule;
+}
+
+.rules-list li::before {
+  content: counter(rule);
+  position: absolute;
+  left: 0;
+  top: 1.05rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.rule-text {
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.rule-src {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+}
+
+.site-footer-inner {
+  max-width: 88rem;
+  margin-inline: auto;
+  padding: 2.5rem 1.5rem 3rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  font-size: 0.88rem;
+}
+
+.site-footer h2 {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 0.7rem;
+}
+
+.site-footer ul {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.site-footer a {
+  color: var(--ink-2);
+}
+
+.site-footer a:hover {
+  color: var(--ink);
+}
+
+.footer-about {
+  color: var(--muted);
+  line-height: 1.55;
+  max-width: 24rem;
+}
+
+@media (max-width: 760px) {
+  .site-footer-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: 1rem;
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
   }
 }
