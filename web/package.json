@@ -10,7 +10,8 @@
     "prebuild": "npm run sync",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@amplitude/analytics-browser": "^2.45.5",

@@ -24,8 +24,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = incidentBySlug(slug);
   if (!post) return {};
   return {
-    // Search results cut off around 60 characters: lead with the story, not the hook.
-    title: { absolute: `${post.title} (${post.company}, ${post.year})` },
+    // People search "<company> outage <year>": put those words first, the story after.
+    title: { absolute: `${post.company} ${KIND_NOUN[post.kind] ?? "incident"}, ${monthYear(post.date)}: ${post.title}` },
     description: clip(post.dek),
     alternates: withFeed(`/incidents/${post.slug}`),
     openGraph: {
@@ -41,6 +41,34 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+const KIND_NOUN: Record<string, string> = {
+  outage: "outage",
+  "security-breach": "breach",
+  "data-loss": "data loss",
+  "financial-loss": "trading loss",
+  bug: "bug",
+};
+
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const monthYear = (d: string) => {
+  const [y, m] = d.split("-");
+  return m ? `${MON[Number(m) - 1]} ${y}` : y;
+};
+
+function breadcrumbLd(post: NonNullable<ReturnType<typeof incidentBySlug>>) {
+  const first = post.topics[0];
+  const items = [
+    { name: "Stories", item: SITE },
+    ...(first ? [{ name: patternName(first), item: `${SITE}/patterns/${first}` }] : []),
+    { name: post.title, item: `${SITE}/incidents/${post.slug}` },
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((x, n) => ({ "@type": "ListItem", position: n + 1, ...x })),
+  };
+}
+
 function articleLd(post: NonNullable<ReturnType<typeof incidentBySlug>>) {
   const url = `${SITE}/incidents/${post.slug}`;
   return {
@@ -49,7 +77,9 @@ function articleLd(post: NonNullable<ReturnType<typeof incidentBySlug>>) {
     headline: post.title,
     description: post.dek,
     datePublished: post.published ?? undefined,
-    author: { "@type": "Person", name: "Utsav Rai", url: "https://x.com/utsxvrai" },
+    author: { "@type": "Person", "@id": `${SITE}/#author`, name: "Utsav Rai", url: "https://x.com/utsxvrai" },
+    isPartOf: { "@id": `${SITE}/#website` },
+    dateModified: post.published ?? undefined,
     publisher: { "@type": "Organization", name: "Learn From Mistakes", url: SITE },
     image: `${url}/opengraph-image`,
     mainEntityOfPage: url,
@@ -117,7 +147,9 @@ export default async function IncidentPage({ params }: Props) {
         <script
           type="application/ld+json"
           // Static, build-time data from our own frontmatter; `<` is escaped so it can't close the tag.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd(post)).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([articleLd(post), breadcrumbLd(post)]).replace(/</g, "\\u003c"),
+          }}
         />
         <Link href="/" className="text-[0.85rem] dimmer no-underline hover:underline">
           ← All stories

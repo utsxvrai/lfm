@@ -22,11 +22,11 @@ const sans = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: "Learn From Mistakes — Utsav Rai",
+    default: "Learn From Mistakes: famous production outages, explained from their postmortems",
     template: "%s — Learn From Mistakes",
   },
   description:
-    "The biggest production failures of the last twenty years, explained from their postmortems: what broke, what engineers believed, what was actually happening, and the lesson.",
+    "200+ famous outages and breaches at AWS, Google, Cloudflare, Microsoft, GitHub and more, explained from their postmortems: what broke, what engineers believed, and the lesson.",
   openGraph: {
     type: "website",
     siteName: "Learn From Mistakes",
@@ -34,6 +34,31 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", creator: "@utsxvrai" },
   alternates: FEED_ALTERNATES,
+};
+
+/** Site name, author and the home search box, for search engines. */
+const SITE_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE}/#website`,
+      name: "Learn From Mistakes",
+      url: SITE,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { "@type": "EntryPoint", urlTemplate: `${SITE}/?q={search_term_string}` },
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "Person",
+      "@id": `${SITE}/#author`,
+      name: "Utsav Rai",
+      url: "https://x.com/utsxvrai",
+      sameAs: ["https://x.com/utsxvrai", "https://github.com/utsxvrai"],
+    },
+  ],
 };
 
 /**
@@ -47,6 +72,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" suppressHydrationWarning className={`${serif.variable} ${sans.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+        <script
+          type="application/ld+json"
+          // Static site identity; `<` escaped so the JSON can't close the tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD).replace(/</g, "\\u003c") }}
+        />
       </head>
       <body>
         <a href="#main" className="skip-link">
