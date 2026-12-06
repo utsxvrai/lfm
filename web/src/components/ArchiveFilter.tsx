@@ -45,13 +45,14 @@ function counted(entries: ArchiveEntry[], pick: (e: ArchiveEntry) => string[]): 
   return [...map.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 
-function matches(e: ArchiveEntry, f: Filters): boolean {
+function matches(e: ArchiveEntry, f: Filters, names: Record<string, string>): boolean {
   if (f.kind && e.kind !== f.kind) return false;
   if (f.topic && !e.topics.includes(f.topic)) return false;
   if (f.company && e.company !== f.company) return false;
   if (f.year && e.year !== f.year) return false;
   if (f.q) {
-    const hay = `${e.title} ${e.belief ?? ""} ${e.dek} ${e.company} ${e.topics.join(" ")} ${e.stack.join(" ")}`.toLowerCase();
+    const topicText = e.topics.map((t) => `${t} ${names[t] ?? ""}`).join(" ");
+    const hay = `${e.title} ${e.belief ?? ""} ${e.dek} ${e.company} ${topicText} ${e.stack.join(" ")} ${e.search}`.toLowerCase();
     if (!f.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) return false;
   }
   return true;
@@ -111,13 +112,17 @@ function Select({
  */
 export function ArchiveFilter({
   entries,
+  topicNames,
   header,
   children,
 }: {
   entries: ArchiveEntry[];
+  /** Display names for topic slugs ("config-change" -> "Bad config pushes"). */
+  topicNames: Record<string, string>;
   header: ReactNode;
   children: ReactNode;
 }) {
+  const name = (t: string) => topicNames[t] ?? pretty(t);
   const [f, setF] = useState<Filters>(EMPTY);
   const [ready, setReady] = useState(false);
 
@@ -138,6 +143,19 @@ export function ArchiveFilter({
 
   const set = (patch: Partial<Filters>) => setF((prev) => ({ ...prev, ...patch }));
 
+  // "/" focuses search, as on most developer sites.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault();
+      document.querySelector<HTMLInputElement>(".filter-search")?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const topics = useMemo(() => counted(entries, (e) => e.topics), [entries]);
   const kinds = useMemo(() => counted(entries, (e) => [e.kind]), [entries]);
   const companies = useMemo(
@@ -157,10 +175,10 @@ export function ArchiveFilter({
   }, [entries]);
   const maxPerYear = Math.max(1, ...years.map(([, c]) => c));
 
-  const shown = entries.filter((e) => matches(e, f));
+  const shown = entries.filter((e) => matches(e, f, topicNames));
 
   const pills: Array<{ label: string; clear: () => void }> = [];
-  if (f.topic) pills.push({ label: pretty(f.topic), clear: () => set({ topic: null }) });
+  if (f.topic) pills.push({ label: name(f.topic), clear: () => set({ topic: null }) });
   if (f.year) pills.push({ label: String(f.year), clear: () => set({ year: null }) });
   if (f.kind) pills.push({ label: pretty(f.kind), clear: () => set({ kind: null }) });
   if (f.company) pills.push({ label: f.company, clear: () => set({ company: null }) });
@@ -168,8 +186,10 @@ export function ArchiveFilter({
 
   // Household-name companies lead the feed regardless of year; everyone else
   // follows, grouped by year. Both parts stay newest-first.
-  const big = shown.filter((e) => FAMOUS.has(e.company));
-  const rest = shown.filter((e) => !FAMOUS.has(e.company));
+  // Once any filter is on, the reader wants matches in date order, not a
+  // "Big names" shelf.
+  const big = pills.length ? [] : shown.filter((e) => FAMOUS.has(e.company));
+  const rest = pills.length ? shown : shown.filter((e) => !FAMOUS.has(e.company));
   const ordered = [...big, ...rest];
   const groups: Array<{ key: string; label: string; items: ArchiveEntry[] }> = [];
   if (big.length) groups.push({ key: "big", label: "Big names", items: big });
@@ -215,7 +235,7 @@ export function ArchiveFilter({
 
         <section className="rail-half" aria-labelledby="rail-topics">
           <p id="rail-topics" className="rail-section-title">
-            Topics
+            Patterns
           </p>
           <div className="rail-scroll rail-tags">
             {topics.map(([t, n]) => (
@@ -226,7 +246,7 @@ export function ArchiveFilter({
                 aria-pressed={f.topic === t}
                 onClick={() => set({ topic: f.topic === t ? null : t })}
               >
-                {pretty(t)}
+                {name(t)}
                 <span className="n">{n}</span>
               </button>
             ))}
@@ -240,20 +260,19 @@ export function ArchiveFilter({
         <Fragment key="header">{header}</Fragment>
 
         <div className="narrow-filters">
-          <div className="tabs mt-6" role="tablist" aria-label="Topics">
-            <button type="button" role="tab" className="tab" aria-selected={!f.topic} onClick={() => set({ topic: null })}>
+          <div className="tabs mt-6" role="group" aria-label="Patterns">
+            <button type="button" className="tab" aria-pressed={!f.topic} onClick={() => set({ topic: null })}>
               All
             </button>
             {topics.map(([t]) => (
               <button
                 key={t}
                 type="button"
-                role="tab"
                 className="tab"
-                aria-selected={f.topic === t}
+                aria-pressed={f.topic === t}
                 onClick={() => set({ topic: f.topic === t ? null : t })}
               >
-                {pretty(t)}
+                {name(t)}
               </button>
             ))}
           </div>
@@ -263,12 +282,12 @@ export function ArchiveFilter({
           <input
             type="search"
             className="filter-search"
-            placeholder="Search dns, mysql, cloudflare, leap second…"
+            placeholder="Search dns, failover, cloudflare, leap second…  ( / )"
             value={f.q}
             onChange={(e) => set({ q: e.target.value })}
             aria-label="Search the archive"
           />
-          <div className="flex flex-wrap gap-2">
+          <div className="filter-selects">
             <Select
               className="narrow-only"
               label="Any year"
@@ -329,14 +348,26 @@ export function ArchiveFilter({
             <ol>
               {g.items.map((e) => (
                 <li key={e.href}>
-                  <ArchiveRow entry={e} position={ordered.indexOf(e) + 1} />
+                  <ArchiveRow entry={e} position={ordered.indexOf(e) + 1} topicNames={topicNames} />
                 </li>
               ))}
             </ol>
           </section>
         ))}
 
-        {shown.length === 0 && <p className="py-16 text-center dimmer">Nothing matches those filters.</p>}
+        {shown.length === 0 && (
+          <div className="py-16 text-center">
+            <p className="dimmer">Nothing matches those filters.</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button type="button" className="btn" onClick={() => setF(EMPTY)}>
+                Clear filters
+              </button>
+              <a href="/random" className="btn no-underline">
+                Random incident
+              </a>
+            </div>
+          </div>
+        )}
       </div>
 
       <Fragment key="sidebar">{children}</Fragment>

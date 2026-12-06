@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { archive, content, formatTimeLost, incidentBySlug } from "@/lib/content";
-import { allPatterns } from "@/lib/patterns";
+import { allPatterns, patternName } from "@/lib/patterns";
 import { ArchiveFilter } from "@/components/ArchiveFilter";
 import { Avatar } from "@/components/Avatar";
 import { prettyDate } from "@/components/ArchiveRow";
@@ -27,11 +27,18 @@ export default function Home() {
     .filter((p) => !STRIP_SKIP.has(p.slug))
     .slice(0, 8);
 
+  const topicNames = Object.fromEntries(content.vocab.topics.map((t) => [t, patternName(t)]));
+  // Newest write-ups first (by when they went live), then newest incident.
+  const latest = [...content.incidents]
+    .sort((a, b) => (b.published ?? "").localeCompare(a.published ?? "") || b.date.localeCompare(a.date))
+    .slice(0, 5);
+  const newestDay = latest[0]?.published ?? null;
+
   const stats = [
     { n: entries.length, label: "stories" },
     { n: companies, label: "companies" },
     ...(span > 0 ? [{ n: span, label: "years" }] : []),
-    { n: timed.length, label: "timed outages" },
+    { n: timed.length, label: "with known duration" },
   ];
 
   return (
@@ -98,8 +105,34 @@ export default function Home() {
         </Link>
       </nav>
 
-      <ArchiveFilter entries={entries} header={null}>
+      <ArchiveFilter entries={entries} topicNames={topicNames} header={null}>
         <aside className="sidebar">
+          {newestDay && (
+            <section className="side-card" aria-labelledby="latest-title">
+              <p id="latest-title" className="side-title">
+                Just added
+              </p>
+              <ol className="rank-list">
+                {latest.map((i) => (
+                  <li key={i.slug}>
+                    <Link href={`/incidents/${i.slug}`} className="rank-item latest-item no-underline" data-lfm-nav="sidebar-latest">
+                      <span className="min-w-0">
+                        <span className="rank-meta">
+                          <Avatar name={i.company} size={16} />
+                          {i.company} · {i.year}
+                        </span>
+                        <span className="rank-title">{i.belief ?? i.title}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+              <a href="/random" className="side-more" data-lfm-nav="sidebar-random">
+                Surprise me: a random incident →
+              </a>
+            </section>
+          )}
+
           {longest.length > 0 && (
             <section className="side-card" aria-labelledby="longest-title">
               <p id="longest-title" className="side-title">

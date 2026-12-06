@@ -3,6 +3,7 @@ title: "Uber's 2022 breach: a bought password and a 2FA prompt someone finally a
 dek: "An attacker likely bought an Uber contractor's corporate password, then kept triggering two-factor approval requests until the contractor approved one. From that foothold they reached other accounts, G-Suite, Slack and Uber's HackerOne dashboard."
 belief: "Uber relied on push MFA to stop stolen passwords. A contractor eventually approved an attacker's login request."
 date: 2022-09-15
+published: 2026-11-22
 company: Uber
 kind: security-breach
 topics: [security, auth]

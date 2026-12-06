@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LogoMark, Wordmark } from "@/components/Logo";
 import { SiteNav } from "@/components/SiteNav";
+import { MobileMenu } from "@/components/MobileMenu";
 
 /** Sticky publication bar: mark and sections on the left, actions right. */
 export function SiteHeader() {
@@ -27,10 +28,11 @@ export function SiteHeader() {
             href="https://x.com/utsxvrai"
             target="_blank"
             rel="noreferrer"
-            className="btn btn-solid no-underline"
+            className="btn btn-solid no-underline follow-btn"
           >
             Follow
           </a>
+          <MobileMenu />
         </div>
       </div>
     </header>

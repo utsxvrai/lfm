@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { CopyField } from "@/components/CopyField";
-import { SITE, withFeed } from "@/lib/site";
+import { OG_BASE, SITE, TWITTER_BASE, withFeed } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Subscribe",
   description: "Get every new incident write-up in your RSS reader, or follow along on X.",
   alternates: withFeed("/subscribe"),
-  openGraph: { url: "/subscribe", title: "Subscribe — Learn From Mistakes", images: ["/opengraph-image"] },
+  openGraph: { ...OG_BASE, url: "/subscribe", title: "Subscribe — Learn From Mistakes", images: ["/opengraph-image"] },
+  twitter: TWITTER_BASE,
 };
 
 const FEED_URL = `${SITE}/feed.xml`;

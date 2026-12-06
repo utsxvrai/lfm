@@ -3,8 +3,16 @@ import { SITE } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-/** Full posts are ~25KB each; readers only need the latest few. */
-const LIMIT = 30;
+/** Full posts run ~40KB each; readers only need the latest few. */
+const LIMIT = 15;
+
+/**
+ * Diagrams are inline SVG styled by site CSS variables, which feed readers
+ * don't have — they'd render as black blobs. Swap each for a link.
+ */
+function forFeed(html: string, url: string): string {
+  return html.replace(/<figure class="diagram"[\s\S]*?<\/figure>|<svg[\s\S]*?<\/svg>/g, `<p><a href="${url}">[Diagram: see it on the site]</a></p>`);
+}
 
 function esc(s: string): string {
   return s
@@ -28,8 +36,9 @@ function rfc822(date: string): string {
  */
 export function GET(): Response {
   const when = (i: { published: string | null; date: string }) => i.published ?? i.date;
+  // Newest write-ups first; within one publishing day, newest incident first.
   const items = [...allIncidents()]
-    .sort((a, b) => when(b).localeCompare(when(a)))
+    .sort((a, b) => when(b).localeCompare(when(a)) || b.date.localeCompare(a.date))
     .slice(0, LIMIT)
     .map((i) => {
       const url = `${SITE}/incidents/${i.slug}`;
@@ -40,7 +49,7 @@ export function GET(): Response {
       <pubDate>${rfc822(when(i))}</pubDate>
       <description>${esc(i.dek)}</description>
       ${i.topics.map((t) => `<category>${esc(t)}</category>`).join("")}
-      <content:encoded><![CDATA[<h1>${esc(i.title)}</h1>${i.html.replace(/]]>/g, "]]]]><![CDATA[>")}<p><a href="${esc(i.postmortem)}">Primary source</a></p>]]></content:encoded>
+      <content:encoded><![CDATA[<h1>${esc(i.title)}</h1>${forFeed(i.html, url).replace(/]]>/g, "]]]]><![CDATA[>")}<p><a href="${esc(i.postmortem)}">Primary source</a></p>]]></content:encoded>
     </item>`;
     })
     .join("\n");
@@ -52,6 +61,7 @@ export function GET(): Response {
     <link>${SITE}</link>
     <description>The biggest production failures, explained from their postmortems.</description>
     <language>en</language>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml" />
 ${items}
   </channel>

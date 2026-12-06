@@ -3,6 +3,7 @@ title: "Atlassian ran a cleanup script with site IDs instead of app IDs and dele
 dek: "A script meant to remove a retired app was handed the IDs of whole cloud sites. The deletion API accepted either kind of ID and did whatever the ID pointed to. Backups were fine; restoring hundreds of multi-product sites into shared, live infrastructure took up to 14 days."
 belief: "Atlassian thought its cleanup script was deleting an app. It was given site IDs and deleted 883 customer sites."
 date: 2022-04-05
+published: 2026-11-22
 company: Atlassian
 kind: data-loss
 topics: [human-error, automation, backup]

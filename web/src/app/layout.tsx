@@ -49,8 +49,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       </head>
       <body>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <SiteHeader />
-        <main className="shell">{children}</main>
+        <main id="main" className="shell">
+          {children}
+        </main>
         {/* Traffic (free on Hobby, ~1KB). Amplitude adds behaviour on top and
             only loads when NEXT_PUBLIC_AMPLITUDE_API_KEY is set. */}
         <Analytics />

@@ -33,7 +33,15 @@ export function prettyDate(date: string): string {
  * One story card in the archive. Keeps the `data-lfm-post*` attributes the
  * analytics click handler reads, so personal and public posts are tracked alike.
  */
-export function ArchiveRow({ entry, position }: { entry: ArchiveEntry; position?: number }) {
+export function ArchiveRow({
+  entry,
+  position,
+  topicNames = {},
+}: {
+  entry: ArchiveEntry;
+  position?: number;
+  topicNames?: Record<string, string>;
+}) {
   const tint = TINT[entry.kind] ?? "#888888";
   const who = entry.personal ? "Utsav Rai" : entry.company;
 
@@ -68,7 +76,7 @@ export function ArchiveRow({ entry, position }: { entry: ArchiveEntry; position?
           <span className={`chip chip-kind k-${entry.kind}`}>{entry.kind.replace(/-/g, " ")}</span>
           {entry.topics.slice(0, 2).map((t) => (
             <span key={t} className="chip">
-              {t}
+              {topicNames[t] ?? t.replace(/-/g, " ")}
             </span>
           ))}
         </div>
@@ -84,7 +92,7 @@ export function ArchiveRow({ entry, position }: { entry: ArchiveEntry; position?
       >
         <span className="thumb-glyph">{GLYPH[entry.kind] ?? "•"}</span>
         <span className="thumb-year tnum">{entry.year || ""}</span>
-        <span className="thumb-badge">{entry.personal ? "mine" : entry.kind.split("-")[0]}</span>
+        <span className="thumb-badge">{entry.personal ? "mine" : entry.kind === "security-breach" ? "breach" : entry.kind.replace(/-/g, " ")}</span>
       </div>
     </Link>
   );

@@ -26,7 +26,7 @@ export type Incident = {
   /** The wrong belief, phrased as people search for it; used for <title> and share cards. */
   belief: string | null;
   date: string;
-  /** When the write-up went live (frontmatter `published`); null for the original batch. */
+  /** When the write-up went live (frontmatter `published`, YYYY-MM-DD). */
   published: string | null;
   year: number;
   company: string;
@@ -65,6 +65,9 @@ export type ArchiveEntry = {
   stack: string[];
   durationMin: number | null;
   readingTime: number;
+  /** Extra text the home search matches on (rule + impact), never rendered. */
+  search: string;
+  published: string | null;
 };
 
 export type Content = {
@@ -93,6 +96,26 @@ export function incidentNeighbours(slug: string): { newer: Incident | null; olde
   return { newer: list[i - 1] ?? null, older: list[i + 1] ?? null };
 }
 
+/**
+ * Incidents to read after this one: most shared topics first, then the same
+ * company, then the more recent. Never the post itself.
+ */
+export function relatedIncidents(slug: string, n = 3): Incident[] {
+  const me = incidentBySlug(slug);
+  if (!me) return [];
+  const mine = new Set(me.topics);
+  return content.incidents
+    .filter((i) => i.slug !== slug)
+    .map((i) => ({
+      i,
+      score: i.topics.filter((t) => mine.has(t)).length * 2 + (i.company === me.company ? 1 : 0),
+    }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || b.i.date.localeCompare(a.i.date))
+    .slice(0, n)
+    .map((x) => x.i);
+}
+
 /** Public incidents, newest first. (Personal mistakes are not on the site.) */
 export function archive(): ArchiveEntry[] {
   const publicOnes: ArchiveEntry[] = content.incidents.map((i) => ({
@@ -111,6 +134,8 @@ export function archive(): ArchiveEntry[] {
     stack: i.stack,
     durationMin: i.durationMin,
     readingTime: i.readingTime,
+    search: `${i.rule} ${i.impact}`,
+    published: i.published,
   }));
   return publicOnes.sort((a, b) => b.date.localeCompare(a.date));
 }

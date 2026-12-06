@@ -3,14 +3,15 @@ import Link from "next/link";
 import { allIncidents, formatTimeLost, type Incident } from "@/lib/content";
 import { prettyDate } from "@/components/ArchiveRow";
 import { Avatar } from "@/components/Avatar";
-import { withFeed } from "@/lib/site";
+import { OG_BASE, TWITTER_BASE, withFeed } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Timeline of outages and breaches",
   description:
     "Every incident in the archive on one timeline, year by year — and the longest outages side by side, from durations each company stated itself.",
   alternates: withFeed("/timeline"),
-  openGraph: { url: "/timeline", title: "Timeline of outages and breaches — Learn From Mistakes" },
+  openGraph: { ...OG_BASE, url: "/timeline", title: "Timeline of outages and breaches — Learn From Mistakes" },
+  twitter: TWITTER_BASE,
 };
 
 const KINDS: Array<{ key: string; label: string }> = [
@@ -61,7 +62,7 @@ export default function TimelinePage() {
         <p className="eyebrow">Timeline</p>
         <h1>{incidents.length} incidents, year by year</h1>
         <p className="page-lede">
-          Each dot is one incident, placed on the day it happened. Hover for the story, click to read it.
+          Each dot is one incident, placed on the day it happened. Hover a dot for the story; click or tap to read it.
         </p>
         <ul className="tl-legend mt-5" aria-label="Legend">
           {KINDS.map((k) => (

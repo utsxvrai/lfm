@@ -3,6 +3,7 @@ title: "A Windows defect shipped in July sat dormant until a busy Thursday, then
 dek: "A change on Microsoft 365's network gateway servers caused lock contention under heavy load. Planned maintenance, a Teams failover and the US morning peak finally supplied that load, and automatic traffic redistribution carried the failure from server to server and then region to region."
 belief: "Microsoft thought shifting Teams onto Exchange's gateway was routine. A latent defect spread failure to every region."
 date: 2026-11-12
+published: 2026-11-22
 company: Microsoft
 kind: outage
 topics: [software-bug, cascading-failure, capacity, deploy]

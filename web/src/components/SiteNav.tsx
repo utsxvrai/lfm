@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const ITEMS = [
   { href: "/", label: "Stories", nav: "nav-stories", match: (p: string) => p === "/" || p.startsWith("/incidents/") },
   { href: "/patterns", label: "Patterns", nav: "nav-patterns", match: (p: string) => p.startsWith("/patterns") },
+  { href: "/companies", label: "Companies", nav: "nav-companies", match: (p: string) => p.startsWith("/companies") },
   { href: "/timeline", label: "Timeline", nav: "nav-timeline", match: (p: string) => p.startsWith("/timeline") },
 ];
 
@@ -20,7 +21,7 @@ export function SiteNav() {
           <Link
             key={it.href}
             href={it.href}
-            className={`no-underline${it.href === "/" ? " nav-home" : ""}`}
+            className={`no-underline${it.href === "/" ? " nav-home" : ""}${it.href === "/companies" ? " nav-minor" : ""}`}
             aria-current={here ? "page" : undefined}
             data-lfm-nav={it.nav}
           >

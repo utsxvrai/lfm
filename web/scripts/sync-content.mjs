@@ -182,7 +182,7 @@ const TOPICS = [
 
 const incidents = collection("incidents", ({ slug, data, html, toc, readingTime: rt }) => {
   const where = `incidents/${slug}.md`;
-  for (const key of ["date", "company", "kind", "postmortem"]) {
+  for (const key of ["date", "published", "company", "kind", "postmortem", "belief", "rule"]) {
     if (data[key] == null) throw new Error(`${where}: missing "${key}" in frontmatter`);
   }
   if (!KINDS.includes(data.kind)) throw new Error(`${where}: unknown kind "${data.kind}"`);

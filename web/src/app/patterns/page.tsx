@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { allPatterns } from "@/lib/patterns";
 import { Avatar } from "@/components/Avatar";
-import { withFeed } from "@/lib/site";
+import { OG_BASE, TWITTER_BASE, withFeed } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Failure patterns",
   description:
     "The same mistakes keep happening at different companies. Every incident in the archive, grouped by the pattern behind it — bad config pushes, cascading failures, BGP leaks, certificate failures and more.",
   alternates: withFeed("/patterns"),
-  openGraph: { url: "/patterns", title: "Failure patterns — Learn From Mistakes" },
+  openGraph: { ...OG_BASE, url: "/patterns", title: "Failure patterns — Learn From Mistakes" },
+  twitter: TWITTER_BASE,
 };
 
 export default function PatternsPage() {

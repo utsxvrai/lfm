@@ -4,13 +4,18 @@ import { useState } from "react";
 
 import { SITE } from "@/lib/site";
 
-/** Copy-link and share-on-X, for the sticky left column of an article. */
-export function ShareButtons({ title, path }: { title: string; path: string }) {
+/** Copy-link and share-on-X: in the article's left rail, and inline on narrow screens. */
+export function ShareButtons({ title, path, className = "" }: { title: string; path: string; className?: string }) {
   const [copied, setCopied] = useState(false);
   const url = `${SITE}${path}`;
 
   async function copy() {
     try {
+      // Phones get the native share sheet; desktops copy the link.
+      if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
+        await navigator.share({ title, url });
+        return;
+      }
       await navigator.clipboard.writeText(url);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
@@ -20,11 +25,11 @@ export function ShareButtons({ title, path }: { title: string; path: string }) {
   }
 
   return (
-    <div>
+    <div className={className}>
       <p className="rail-section-title">Share</p>
       <div className="share-row">
         <button type="button" className="btn" onClick={copy}>
-          {copied ? "Copied ✓" : "Copy link"}
+          {copied ? "Copied ✓" : "Share link"}
         </button>
         <a
           className="btn no-underline"

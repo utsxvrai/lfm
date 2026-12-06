@@ -4,6 +4,7 @@ import { OG_SIZE, ogCard } from "@/lib/og";
 export const alt = "Failure pattern on Learn From Mistakes";
 export const size = OG_SIZE;
 export const contentType = "image/png";
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return allPatterns().map((p) => ({ topic: p.slug }));

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { allIncidents, incidentBySlug, incidentNeighbours, formatTimeLost } from "@/lib/content";
+import { allIncidents, incidentBySlug, incidentNeighbours, formatTimeLost, relatedIncidents } from "@/lib/content";
 import { Avatar } from "@/components/Avatar";
 import { Toc } from "@/components/Toc";
 import { ShareButtons } from "@/components/ShareButtons";
 import { prettyDate } from "@/components/ArchiveRow";
 import { patternName, patternBySlug } from "@/lib/patterns";
-import { withFeed } from "@/lib/site";
+import { SITE, TWITTER_BASE, clip, withFeed } from "@/lib/site";
+import { companyHref } from "@/lib/companies";
+import { LessonCard } from "@/components/LessonCard";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,8 +24,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = incidentBySlug(slug);
   if (!post) return {};
   return {
-    title: post.belief ?? `${post.title} — ${post.company}, ${post.year}`,
-    description: post.dek,
+    // Search results cut off around 60 characters: lead with the story, not the hook.
+    title: { absolute: `${post.title} (${post.company}, ${post.year})` },
+    description: clip(post.dek),
     alternates: withFeed(`/incidents/${post.slug}`),
     openGraph: {
       title: post.belief ?? post.title,
@@ -31,8 +34,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       url: `/incidents/${post.slug}`,
       siteName: "Learn From Mistakes",
+      publishedTime: post.published ?? undefined,
+      authors: ["https://x.com/utsxvrai"],
     },
-    twitter: { card: "summary_large_image", title: post.belief ?? post.title, description: post.dek },
+    twitter: { ...TWITTER_BASE, title: post.belief ?? post.title, description: clip(post.dek, 200) },
+  };
+}
+
+function articleLd(post: NonNullable<ReturnType<typeof incidentBySlug>>) {
+  const url = `${SITE}/incidents/${post.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.dek,
+    datePublished: post.published ?? undefined,
+    author: { "@type": "Person", name: "Utsav Rai", url: "https://x.com/utsxvrai" },
+    publisher: { "@type": "Organization", name: "Learn From Mistakes", url: SITE },
+    image: `${url}/opengraph-image`,
+    mainEntityOfPage: url,
+    about: { "@type": "Organization", name: post.company },
+    citation: post.sources,
   };
 }
 
@@ -53,7 +75,7 @@ export default async function IncidentPage({ params }: Props) {
   const duration = formatTimeLost(post.durationMin);
   const showToc = post.toc.length >= 3;
   const pattern = post.topics.length ? patternBySlug(post.topics[0]) : undefined;
-  const extra = post.sources.filter((s) => s !== post.postmortem);
+  const related = relatedIncidents(slug, 3);
 
   return (
     <div className="article-grid">
@@ -61,9 +83,9 @@ export default async function IncidentPage({ params }: Props) {
         <dl className="info-card">
           <div className="flex items-center gap-2">
             <Avatar name={post.company} size={22} />
-            <a href={`/?company=${encodeURIComponent(post.company)}`} className="font-semibold no-underline hover:underline">
+            <Link href={companyHref(post.company)} className="font-semibold no-underline hover:underline">
               {post.company}
-            </a>
+            </Link>
           </div>
           <p className="dimmer tnum text-[0.85rem]">
             {prettyDate(post.date)}
@@ -88,10 +110,15 @@ export default async function IncidentPage({ params }: Props) {
             {hostOf(post.postmortem)}
           </a>
         </div>
-        <ShareButtons title={post.title} path={`/incidents/${post.slug}`} />
+        <ShareButtons title={post.belief ?? post.title} path={`/incidents/${post.slug}`} />
       </aside>
 
       <article className="wrap in-grid py-10 sm:py-14">
+        <script
+          type="application/ld+json"
+          // Static, build-time data from our own frontmatter; `<` is escaped so it can't close the tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd(post)).replace(/</g, "\\u003c") }}
+        />
         <Link href="/" className="text-[0.85rem] dimmer no-underline hover:underline">
           ← All stories
         </Link>
@@ -129,9 +156,9 @@ export default async function IncidentPage({ params }: Props) {
           <dl className="info-card facts-inline mt-6">
             <div className="flex items-center gap-2">
               <Avatar name={post.company} size={22} />
-              <a href={`/?company=${encodeURIComponent(post.company)}`} className="font-semibold no-underline hover:underline">
+              <Link href={companyHref(post.company)} className="font-semibold no-underline hover:underline">
                 {post.company}
-              </a>
+              </Link>
               <span className="dimmer tnum">· {prettyDate(post.date)}</span>
               {duration && <span className="dimmer tnum">· lasted {duration}</span>}
             </div>
@@ -148,32 +175,49 @@ export default async function IncidentPage({ params }: Props) {
               </div>
             )}
           </dl>
+          <ShareButtons title={post.belief ?? post.title} path={`/incidents/${post.slug}`} className="share-inline mt-5" />
+          {showToc && (
+            <details className="toc-inline mt-5">
+              <summary>On this page</summary>
+              <ol>
+                {post.toc.map((t) => (
+                  <li key={t.id}>
+                    <a href={`#${t.id}`}>{t.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
         </header>
 
         <div className="prose mt-10" dangerouslySetInnerHTML={{ __html: post.html }} />
 
-        <aside className="sources-box mt-14">
-          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.1em] dimmer">Primary source</p>
-          <p className="mt-1">
-            <a href={post.postmortem} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-              {hostOf(post.postmortem)}
-            </a>
-          </p>
-          {extra.length > 0 && (
-            <>
-              <p className="mt-4 text-[0.72rem] font-semibold uppercase tracking-[0.1em] dimmer">Also read</p>
-              <ul className="mt-1 grid gap-1">
-                {extra.map((s) => (
-                  <li key={s}>
-                    <a href={s} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-                      {hostOf(s)}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </aside>
+        {post.rule && (
+          <LessonCard rule={post.rule} company={post.company} year={post.year} path={`/incidents/${post.slug}`} />
+        )}
+
+        {related.length > 0 && (
+          <section className="read-next mt-12" aria-labelledby="read-next-title">
+            <h2 id="read-next-title" className="section-title">
+              Read next
+            </h2>
+            <ol className="lesson-list mt-3">
+              {related.map((r) => (
+                <li key={r.slug}>
+                  <Link href={`/incidents/${r.slug}`} className="lesson no-underline" data-lfm-nav="read-next" data-lfm-post={r.slug}>
+                    <span className="lesson-meta">
+                      <Avatar name={r.company} size={20} />
+                      <span className="co">{r.company}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="tnum">{r.year}</span>
+                    </span>
+                    <span className="lesson-title">{r.belief ?? r.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         {pattern && pattern.incidents.length > 1 && (
           <Link href={`/patterns/${pattern.slug}`} className="more-like no-underline" data-lfm-nav="post-pattern">

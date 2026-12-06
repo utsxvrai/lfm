@@ -4,6 +4,7 @@ import { OG_SIZE, ogCard } from "@/lib/og";
 export const alt = "Incident write-up on Learn From Mistakes";
 export const size = OG_SIZE;
 export const contentType = "image/png";
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return allIncidents().map((i) => ({ slug: i.slug }));

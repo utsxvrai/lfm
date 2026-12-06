@@ -3,6 +3,7 @@ title: "A sidecar that didn't scale and a retry loop in VS Code kept GitHub down
 dek: "A new traffic peak hit GitHub's Central US datacenter. An Istio sidecar reached its concurrency limit and didn't autoscale, because the policy only watched the main service. Load balancers ran out of flow capacity and authentication failed across the site. Recovery was then slowed by a latent client retry bug that multiplied Copilot token traffic about tenfold."
 belief: "GitHub thought autoscaling covered its services. An Istio sidecar hit its limit and never scaled."
 date: 2026-08-17
+published: 2026-11-22
 company: GitHub
 kind: outage
 topics: [capacity, cascading-failure, auth, networking]

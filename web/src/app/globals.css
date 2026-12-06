@@ -16,13 +16,15 @@
   --ink: #242424;
   --ink-2: #4a4a4a;
   --muted: #6b6b6b;
-  --faint: #9a9a9a;
+  --faint: #707070;
   --border: rgba(0, 0, 0, 0.09);
   --border-strong: rgba(0, 0, 0, 0.16);
 
   --accent: #1a8917;
   --accent-wash: rgba(26, 137, 23, 0.08);
   --danger: #e5484d;
+  /* red for text: --danger is too light for small type on white (3.9:1) */
+  --danger-text: #c62f35;
 
   --header-bg: rgba(255, 255, 255, 0.82);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
@@ -45,12 +47,13 @@
     --ink: #ededed;
     --ink-2: #c4c4c4;
     --muted: #9b9b9b;
-    --faint: #6f6f6f;
+    --faint: #8c8c8c;
     --border: rgba(255, 255, 255, 0.09);
     --border-strong: rgba(255, 255, 255, 0.18);
     --accent: #3fbf3a;
     --accent-wash: rgba(63, 191, 58, 0.12);
     --danger: #ff6369;
+    --danger-text: #ff6369;
     --header-bg: rgba(18, 18, 18, 0.8);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
   }
@@ -65,12 +68,13 @@
   --ink: #ededed;
   --ink-2: #c4c4c4;
   --muted: #9b9b9b;
-  --faint: #6f6f6f;
+  --faint: #8c8c8c;
   --border: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.18);
   --accent: #3fbf3a;
   --accent-wash: rgba(63, 191, 58, 0.12);
   --danger: #ff6369;
+  --danger-text: #ff6369;
   --header-bg: rgba(18, 18, 18, 0.8);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
 }
@@ -280,9 +284,6 @@ a {
     padding: 0 1rem;
     gap: 1rem;
   }
-  .wordmark-lead {
-    display: none;
-  }
   .site-nav {
     gap: 1rem;
     font-size: 0.9rem;
@@ -295,7 +296,7 @@ a {
 }
 
 @media (max-width: 460px) {
-  .site-actions .btn {
+  .site-actions > .btn {
     display: none;
   }
 }
@@ -845,7 +846,7 @@ a.chip:hover {
   color: var(--ink);
 }
 
-.tab[aria-selected="true"] {
+.tab[aria-pressed="true"] {
   color: var(--ink);
   border-bottom-color: var(--ink);
 }
@@ -874,7 +875,6 @@ a.chip:hover {
 }
 
 .filter-search:focus {
-  outline: none;
   border-color: var(--border-strong);
   background-color: var(--surface);
 }
@@ -1072,7 +1072,7 @@ a.chip:hover {
   font-size: 0.95rem;
   font-weight: 600;
   line-height: 1.45;
-  color: var(--danger);
+  color: var(--danger-text);
   max-width: 40rem;
 }
 
@@ -1256,7 +1256,7 @@ a.chip:hover {
   background: var(--surface-3);
   border-radius: 4px;
   padding: 0.12em 0.36em;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .prose pre {
@@ -1909,7 +1909,8 @@ a.chip:hover {
 }
 
 @media (max-width: 460px) {
-  .site-nav .nav-home {
+  .site-nav .nav-home,
+  .site-nav .nav-minor {
     display: none;
   }
   .site-nav {
@@ -2243,5 +2244,288 @@ a.chip:hover {
   }
   .strip-all {
     display: none;
+  }
+}
+
+/* -------------------------------------------------------- a11y + mobile */
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--plane);
+  font-size: 0.9rem;
+}
+
+.skip-link:focus {
+  top: 0.6rem;
+}
+
+.eyebrow,
+.lesson-k,
+.rank-val {
+  color: var(--danger-text);
+}
+
+@media (max-width: 560px) {
+  .pager {
+    grid-template-columns: 1fr;
+  }
+  .pager a.text-right {
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  .prose {
+    font-size: 1.1rem;
+    line-height: 1.7;
+  }
+}
+
+/* ---------------------------------------------------------- companies */
+
+.company-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.6rem;
+}
+
+.company-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.company-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.company-name {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.company-sub {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.company-n {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ------------------------------------------------- article: narrow copies
+   The left rail (share) and right rail (TOC) vanish on narrow screens; these
+   are their inline stand-ins. */
+
+.share-inline,
+.toc-inline {
+  display: none;
+}
+
+@media (max-width: 1279px) {
+  .share-inline {
+    display: block;
+  }
+}
+
+@media (max-width: 1080px) {
+  .toc-inline {
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.7rem 1rem;
+    font-size: 0.92rem;
+  }
+  .toc-inline summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .toc-inline ol {
+    margin-top: 0.6rem;
+    display: grid;
+    gap: 0.35rem;
+    padding-left: 1.1rem;
+    list-style: decimal;
+    color: var(--muted);
+  }
+  .toc-inline a {
+    color: var(--ink-2);
+  }
+}
+
+/* The rule, as a quotable card. */
+.lesson-card {
+  margin-top: 3.5rem;
+  padding: 1.5rem 1.6rem;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: var(--accent-wash);
+}
+
+.lesson-card-k {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.lesson-card-q {
+  margin-top: 0.6rem;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.lesson-card-src {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.rank-item.latest-item {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Phones: get to the stories faster. */
+@media (max-width: 560px) {
+  .home-hero {
+    padding: 1.75rem 0 1.5rem;
+    gap: 1.5rem;
+  }
+  .hero-lede,
+  .hero-stats,
+  .featured-dek,
+  .featured-co {
+    display: none;
+  }
+  .featured {
+    padding: 1.1rem;
+    gap: 0.6rem;
+  }
+  .featured-title {
+    font-size: 1.15rem;
+  }
+  /* The pattern strip already covers topics; the tab row would repeat it. */
+  .narrow-filters {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------ mobile menu
+   Under 860px the inline section links and Follow give way to one menu
+   button; the panel drops down under the sticky header. */
+
+.mobile-menu {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .site-nav,
+  .follow-btn {
+    display: none !important;
+  }
+  .mobile-menu {
+    display: block;
+  }
+  .site-actions {
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .wordmark-lead {
+    display: none;
+  }
+}
+
+.mobile-menu-panel {
+  position: fixed;
+  top: 60px;
+  left: 0;
+  right: 0;
+  z-index: 39;
+  display: grid;
+  padding: 0.5rem 1rem 1.25rem;
+  background: var(--plane);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  max-height: calc(100dvh - 60px);
+  overflow-y: auto;
+}
+
+.mobile-menu-panel a:not(.btn) {
+  padding: 0.85rem 0.25rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.mobile-menu-panel a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.mobile-menu-x {
+  margin-top: 1rem;
+  justify-content: center;
+  padding: 0.7rem 1rem;
+}
+
+.filter-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Phones: the three dropdowns share one row under a full-width search. */
+@media (max-width: 560px) {
+  .filter-search {
+    flex-basis: 100%;
+  }
+  .filter-selects {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .filter-select {
+    max-width: none;
+    width: 100%;
+    padding: 0.42rem 0.55rem;
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
   }
 }

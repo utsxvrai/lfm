@@ -5,7 +5,8 @@ import { allPatterns, patternBySlug } from "@/lib/patterns";
 import { formatTimeLost } from "@/lib/content";
 import { prettyDate } from "@/components/ArchiveRow";
 import { Avatar } from "@/components/Avatar";
-import { withFeed } from "@/lib/site";
+import { OG_BASE, TWITTER_BASE, clip, withFeed } from "@/lib/site";
+import { companyHref } from "@/lib/companies";
 
 type Props = { params: Promise<{ topic: string }> };
 
@@ -23,10 +24,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = `${p.blurb} ${p.incidents.length} incidents at ${p.companies.slice(0, 4).join(", ")} and more, rebuilt from their postmortems.`;
   return {
     title,
-    description,
+    description: clip(description),
     alternates: withFeed(`/patterns/${p.slug}`),
-    openGraph: { title, description, type: "website", url: `/patterns/${p.slug}`, siteName: "Learn From Mistakes" },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { ...OG_BASE, title, description, url: `/patterns/${p.slug}`, },
+    twitter: { ...TWITTER_BASE, title, description },
   };
 }
 
@@ -120,11 +121,11 @@ export default async function PatternPage({ params }: Props) {
               <ul className="co-list">
                 {p.companies.map((c) => (
                   <li key={c}>
-                    <a href={`/?company=${encodeURIComponent(c)}`} className="co-item no-underline">
+                    <Link href={companyHref(c)} className="co-item no-underline">
                       <Avatar name={c} size={20} />
                       <span>{c}</span>
                       <span className="n tnum">{p.incidents.filter((i) => i.company === c).length}</span>
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
