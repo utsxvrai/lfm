@@ -2924,3 +2924,393 @@ a.chip:hover {
 @media (max-width: 860px) and (prefers-reduced-motion: reduce) {
   .next-bar { transition: none; }
 }
+
+.show-more {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0 1rem;
+}
+
+/* ------------------------------------------------------------- incident timeline */
+.itl {
+  margin-top: 2.5rem;
+  padding: 1.25rem 1.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.itl-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.itl-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.itl-tz {
+  font-size: 0.78rem;
+  color: var(--faint);
+}
+
+.itl-tz a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.itl-list {
+  position: relative;
+  margin-top: 1rem;
+  padding-left: 1.4rem;
+}
+
+/* The rail the dots sit on. */
+.itl-list::before {
+  content: "";
+  position: absolute;
+  left: 0.3rem;
+  top: 0.45rem;
+  bottom: 1.4rem;
+  width: 2px;
+  background: var(--border);
+}
+
+.itl-list li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+}
+
+.itl-dot {
+  position: absolute;
+  left: -1.4rem;
+  top: 0.32rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 99px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.itl-list li.start .itl-dot {
+  border-color: var(--danger-text);
+  background: var(--danger-text);
+}
+
+.itl-list li.end .itl-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.itl-t {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.itl-list li.start .itl-t {
+  color: var(--danger-text);
+}
+
+.itl-list li.end .itl-t {
+  color: var(--accent);
+}
+
+.itl-e {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .itl-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+}
+
+/* ------------------------------------------------------------- on this day */
+.otd-month {
+  margin-top: 2.5rem;
+}
+
+.otd-days {
+  margin-top: 0.75rem;
+}
+
+.otd-day {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.85rem 0.5rem;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 80px;
+}
+
+.otd-day.is-today {
+  border-radius: 10px;
+  background: var(--accent-wash);
+  border-top-color: transparent;
+}
+
+.otd-date {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.otd-day ul {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.otd-item {
+  display: grid;
+  gap: 0.2rem;
+  color: inherit;
+}
+
+.otd-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.otd-title {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.otd-item:hover .otd-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------------------- quiz */
+.quiz-card {
+  padding: 1.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.quiz-top {
+  display: flex;
+  justify-content: space-between;
+}
+
+.quiz-k {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.quiz-bar {
+  height: 4px;
+  margin-top: 0.75rem;
+  border-radius: 99px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.quiz-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.quiz-meta {
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.quiz-belief {
+  margin-top: 0.4rem;
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.quiz-ask {
+  margin-top: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.quiz-options {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.quiz-opt {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.quiz-opt:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.quiz-opt:disabled {
+  cursor: default;
+}
+
+.quiz-opt.right {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.quiz-opt.wrong {
+  border-color: var(--danger-text);
+  color: var(--danger-text);
+}
+
+.quiz-opt.dim {
+  opacity: 0.5;
+}
+
+.quiz-reveal {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.quiz-verdict {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.quiz-rule {
+  margin-top: 0.5rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.quiz-done {
+  text-align: center;
+}
+
+.quiz-done .flex {
+  justify-content: center;
+}
+
+.quiz-score {
+  margin-top: 0.5rem;
+  font-family: var(--serif);
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------- compare */
+.cmp-scroll {
+  overflow-x: auto;
+}
+
+.cmp-table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.cmp-table th,
+.cmp-table td {
+  padding: 0.85rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.cmp-table thead th {
+  border-bottom: 2px solid var(--border-strong);
+}
+
+.cmp-table tbody th {
+  width: 12rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.cmp-co {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.cmp-big {
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.cmp-list {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.cmp-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 2rem;
+}
+
+.cmp-latest {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.cmp-latest a {
+  display: grid;
+  gap: 0.15rem;
+  color: inherit;
+}
+
+.cmp-t {
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.cmp-latest a:hover .cmp-t {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

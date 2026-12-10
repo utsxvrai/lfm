@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { allTech, techBySlug } from "@/lib/collections";
 import { LessonList } from "@/components/LessonList";
 import { OG_BASE, TWITTER_BASE, clip, withFeed } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+import { collectionLd, incidentLink } from "@/lib/ld";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -34,9 +36,11 @@ export default async function TechPage({ params }: Props) {
   const t = techBySlug(slug);
   if (!t) notFound();
   const companies = [...new Set(t.incidents.map((i) => i.company))];
+  const ld = collectionLd({ name: `${t.name} outages and incidents`, path: `/tech/${t.slug}`, crumbs: [{ name: "Technology", path: "/tech" }], items: t.incidents.map(incidentLink) });
 
   return (
     <div className="page-wide py-12 sm:py-14">
+      <JsonLd data={ld} />
       <Link href="/tech" className="text-[0.85rem] dimmer no-underline hover:underline">
         ← All technologies
       </Link>

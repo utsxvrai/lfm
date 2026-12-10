@@ -12,6 +12,8 @@ impact: "Windows hosts running Falcon sensor 7.11 and above that were online bet
 rule: "Data that drives code in a privileged process is code. Validate it against what the consumer actually provides, bounds-check at runtime, and roll it out in stages like any other deploy."
 postmortem: https://www.crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf
 sources: [https://www.crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf, https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/]
+timeline_tz: UTC
+timeline: ["04:09 = New content goes out and sensors that receive it crash", "05:27 = CrowdStrike reverts the content"]
 ---
 
 # CrowdStrike Channel File 291: 21 fields defined, 20 supplied, and a kernel driver read past the end

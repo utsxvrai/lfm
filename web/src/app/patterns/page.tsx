@@ -3,21 +3,25 @@ import Link from "next/link";
 import { allPatterns } from "@/lib/patterns";
 import { Avatar } from "@/components/Avatar";
 import { OG_BASE, TWITTER_BASE, withFeed } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+import { collectionLd, incidentLink } from "@/lib/ld";
 
 export const metadata: Metadata = {
-  title: "Failure patterns",
+  title: "Common causes of production outages: every failure pattern, with real examples",
   description:
     "The same mistakes keep happening at different companies. Every incident in the archive, grouped by the pattern behind it — bad config pushes, cascading failures, BGP leaks, certificate failures and more.",
   alternates: withFeed("/patterns"),
-  openGraph: { ...OG_BASE, url: "/patterns", title: "Failure patterns — Learn From Mistakes" },
+  openGraph: { ...OG_BASE, url: "/patterns", title: "Common causes of production outages — Learn From Mistakes" },
   twitter: TWITTER_BASE,
 };
 
 export default function PatternsPage() {
   const patterns = allPatterns();
+  const ld = collectionLd({ name: "Common causes of production outages", path: "/patterns", items: patterns.map((p) => ({ name: p.name, path: `/patterns/${p.slug}` })) });
 
   return (
     <div className="page-wide py-12 sm:py-14">
+      <JsonLd data={ld} />
       <header className="page-head">
         <p className="eyebrow">Patterns</p>
         <h1>Different companies, same mistakes</h1>

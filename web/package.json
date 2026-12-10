@@ -11,7 +11,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "newsletter": "node scripts/newsletter.mjs"
   },
   "dependencies": {
     "@amplitude/analytics-browser": "^2.45.5",

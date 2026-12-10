@@ -12,6 +12,7 @@ import { companyHref } from "@/lib/companies";
 import { LessonCard } from "@/components/LessonCard";
 import { EmailSignup } from "@/components/EmailSignup";
 import { NextStoryBar } from "@/components/NextStoryBar";
+import { IncidentTimeline } from "@/components/IncidentTimeline";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -82,11 +83,35 @@ function articleLd(post: NonNullable<ReturnType<typeof incidentBySlug>>) {
     author: { "@type": "Person", "@id": `${SITE}/#author`, name: "Utsav Rai", url: "https://x.com/utsxvrai" },
     isPartOf: { "@id": `${SITE}/#website` },
     dateModified: post.published ?? undefined,
-    publisher: { "@type": "Organization", name: "Learn From Mistakes", url: SITE },
+    publisher: { "@id": `${SITE}/#org` },
     image: `${url}/opengraph-image`,
     mainEntityOfPage: url,
     about: { "@type": "Organization", name: post.company },
     citation: post.sources,
+  };
+}
+
+/**
+ * Question-and-answer pairs AI answer engines can lift directly. Every answer
+ * is a field we already publish on the page (dek, belief, rule, duration).
+ */
+function faqLd(post: NonNullable<ReturnType<typeof incidentBySlug>>) {
+  const noun = KIND_NOUN[post.kind] ?? "incident";
+  const when = monthYear(post.date);
+  const qa: Array<[string, string]> = [[`What caused the ${post.company} ${noun} in ${when}?`, post.dek]];
+  if (post.belief) qa.push([`What did ${post.company}'s engineers believe was safe?`, post.belief]);
+  if (post.durationMin) {
+    qa.push([`How long did the ${post.company} ${noun} last?`, `About ${formatTimeLost(post.durationMin)}, according to the primary source.`]);
+  }
+  if (post.rule) qa.push([`What is the lesson from the ${post.company} ${noun}?`, post.rule]);
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: qa.map(([q, a]) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
   };
 }
 
@@ -150,7 +175,7 @@ export default async function IncidentPage({ params }: Props) {
           type="application/ld+json"
           // Static, build-time data from our own frontmatter; `<` is escaped so it can't close the tag.
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify([articleLd(post), breadcrumbLd(post)]).replace(/</g, "\\u003c"),
+            __html: JSON.stringify([articleLd(post), breadcrumbLd(post), faqLd(post)]).replace(/</g, "\\u003c"),
           }}
         />
         <Link href="/" className="text-[0.85rem] dimmer no-underline hover:underline">
@@ -223,6 +248,8 @@ export default async function IncidentPage({ params }: Props) {
             </details>
           )}
         </header>
+
+        <IncidentTimeline items={post.timeline} tz={post.timelineTz} postmortem={post.postmortem} />
 
         <div className="prose mt-10" dangerouslySetInnerHTML={{ __html: post.html }} />
 

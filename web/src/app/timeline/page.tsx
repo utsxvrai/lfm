@@ -4,6 +4,8 @@ import { allIncidents, formatTimeLost, type Incident } from "@/lib/content";
 import { prettyDate } from "@/components/ArchiveRow";
 import { Avatar } from "@/components/Avatar";
 import { OG_BASE, TWITTER_BASE, withFeed } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+import { collectionLd, incidentLink } from "@/lib/ld";
 
 export const metadata: Metadata = {
   title: "Timeline of outages and breaches",
@@ -55,9 +57,11 @@ export default function TimelinePage() {
     .filter((i) => (i.durationMin ?? 0) > 0)
     .sort((a, b) => (b.durationMin ?? 0) - (a.durationMin ?? 0));
   const maxMin = timed[0]?.durationMin ?? 1;
+  const ld = collectionLd({ name: "Timeline of outages and breaches", path: "/timeline", items: [...incidents].sort((a, b) => b.date.localeCompare(a.date)).map(incidentLink) });
 
   return (
     <div className="page-wide py-12 sm:py-14">
+      <JsonLd data={ld} />
       <header className="page-head">
         <p className="eyebrow">Timeline</p>
         <h1>{incidents.length} incidents, year by year</h1>

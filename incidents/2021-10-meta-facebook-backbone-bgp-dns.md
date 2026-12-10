@@ -12,6 +12,8 @@ impact: "Facebook, Instagram and WhatsApp were unreachable worldwide; Cloudflare
 rule: "A health check that withdraws you from the world must be able to tell 'I am broken' from 'everything is broken'. And keep a way into your own network that doesn't depend on that network."
 postmortem: https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/
 sources: [https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/, https://engineering.fb.com/2021/10/04/networking-traffic/outage/, https://blog.cloudflare.com/october-2021-facebook-outage/]
+timeline_tz: UTC as seen by Cloudflare
+timeline: ["~15:40 = Peak of BGP routing changes from Facebook", "15:51 = Cloudflare opens an incident: Facebook DNS returning SERVFAIL", "15:58 = Facebook has stopped announcing routes to its DNS prefixes", "~21:00 = Renewed BGP activity from Facebook's network", "21:20 = facebook.com is available again on 1.1.1.1"]
 ---
 
 # One maintenance command disconnected Facebook's backbone and its DNS withdrew itself from the internet

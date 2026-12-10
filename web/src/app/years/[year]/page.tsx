@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { allYears, yearData } from "@/lib/collections";
 import { LessonList } from "@/components/LessonList";
 import { OG_BASE, TWITTER_BASE, clip, withFeed } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+import { collectionLd, incidentLink } from "@/lib/ld";
 
 type Props = { params: Promise<{ year: string }> };
 
@@ -45,9 +47,11 @@ export default async function YearPage({ params }: Props) {
   const idx = years.indexOf(s.year);
   const newer = years[idx - 1];
   const older = years[idx + 1];
+  const ld = collectionLd({ name: `Tech outages and breaches of ${s.year}`, path: `/years/${s.year}`, crumbs: [{ name: "Years", path: "/years" }], items: s.incidents.map(incidentLink) });
 
   return (
     <div className="page-wide py-12 sm:py-14">
+      <JsonLd data={ld} />
       <Link href="/years" className="text-[0.85rem] dimmer no-underline hover:underline">
         ← All years
       </Link>

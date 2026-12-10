@@ -39,6 +39,9 @@ export type Incident = {
   rule: string;
   postmortem: string;
   sources: string[];
+  /** Key moments from the post's own sourced text, in the source's time zone. */
+  timeline: Array<{ t: string; e: string }>;
+  timelineTz: string | null;
   readingTime: number;
   toc: TocEntry[];
   html: string;
@@ -56,17 +59,13 @@ export type ArchiveEntry = {
   num: string | null;
   title: string;
   dek: string;
-  belief: string | null;
   date: string;
   year: number;
   company: string;
   kind: string;
   topics: string[];
-  stack: string[];
   durationMin: number | null;
   readingTime: number;
-  /** Extra text the home search matches on (rule + impact), never rendered. */
-  search: string;
   published: string | null;
 };
 
@@ -125,16 +124,13 @@ export function archive(): ArchiveEntry[] {
     num: null,
     title: i.title,
     dek: i.dek,
-    belief: i.belief,
     date: i.date,
     year: i.year,
     company: i.company,
     kind: i.kind,
     topics: i.topics,
-    stack: i.stack,
     durationMin: i.durationMin,
     readingTime: i.readingTime,
-    search: `${i.rule} ${i.impact}`,
     published: i.published,
   }));
   return publicOnes.sort((a, b) => b.date.localeCompare(a.date));

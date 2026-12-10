@@ -6,6 +6,7 @@ import { ArchiveFilter } from "@/components/ArchiveFilter";
 import { Avatar } from "@/components/Avatar";
 import { prettyDate } from "@/components/ArchiveRow";
 import { FeaturedCarousel } from "@/components/FeaturedCarousel";
+import { OnThisDay } from "@/components/OnThisDay";
 import { withFeed } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: withFeed("/") };
@@ -102,6 +103,8 @@ export default function Home() {
 
       <ArchiveFilter entries={entries} topicNames={topicNames} header={null}>
         <aside className="sidebar">
+          <OnThisDay />
+
           {newestDay && (
             <section className="side-card" aria-labelledby="latest-title">
               <p id="latest-title" className="side-title">

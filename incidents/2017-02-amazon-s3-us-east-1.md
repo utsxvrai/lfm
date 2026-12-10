@@ -12,6 +12,8 @@ impact: "S3 in US-EAST-1 could not serve requests while its index and placement 
 rule: "Operational tools must refuse to take a system below its minimum safe capacity, and the restart path you never exercise is the one that will be slow when you need it."
 postmortem: https://aws.amazon.com/message/41926/
 sources: [https://aws.amazon.com/message/41926/]
+timeline_tz: PST
+timeline: ["9:37 AM = A playbook command with one wrong input removes far more servers than intended", "11:37 AM = AWS can update individual services on its status page again", "12:26 PM = The index subsystem can start serving GET/LIST/DELETE", "1:18 PM = GET/LIST/DELETE are working normally", "1:54 PM = The placement subsystem recovers and S3 is operating normally"]
 ---
 
 # A mistyped input to a capacity-removal command took S3 offline in us-east-1

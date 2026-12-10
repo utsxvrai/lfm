@@ -46,11 +46,21 @@ const SITE_LD = {
       "@id": `${SITE}/#website`,
       name: "Learn From Mistakes",
       url: SITE,
+      publisher: { "@id": `${SITE}/#org` },
       potentialAction: {
         "@type": "SearchAction",
         target: { "@type": "EntryPoint", urlTemplate: `${SITE}/?q={search_term_string}` },
         "query-input": "required name=search_term_string",
       },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE}/#org`,
+      name: "Learn From Mistakes",
+      url: SITE,
+      logo: `${SITE}/icon.svg`,
+      founder: { "@id": `${SITE}/#author` },
+      sameAs: ["https://x.com/utsxvrai"],
     },
     {
       "@type": "Person",

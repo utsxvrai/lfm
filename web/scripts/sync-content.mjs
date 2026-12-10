@@ -191,6 +191,13 @@ const incidents = collection("incidents", ({ slug, data, html, toc, readingTime:
     if (!TOPICS.includes(t)) throw new Error(`${where}: unknown topic "${t}"`);
   }
   const date = String(data.date);
+  // Optional key moments, each "TIME = what happened", copied from the post's own sourced text.
+  const timeline = (Array.isArray(data.timeline) ? data.timeline : []).map((item) => {
+    const m = String(item).match(/^(.+?)\s+=\s+(.+)$/);
+    if (!m) throw new Error(`${where}: timeline item "${item}" must look like "TIME = what happened"`);
+    return { t: m[1], e: m[2] };
+  });
+  if (timeline.length && !data.timeline_tz) throw new Error(`${where}: timeline needs timeline_tz`);
   return {
     slug,
     title: data.title,
@@ -209,6 +216,8 @@ const incidents = collection("incidents", ({ slug, data, html, toc, readingTime:
     rule: data.rule ?? "",
     postmortem: data.postmortem,
     sources: Array.isArray(data.sources) ? data.sources : [],
+    timeline,
+    timelineTz: data.timeline_tz ?? null,
     readingTime: rt,
     toc,
     html,

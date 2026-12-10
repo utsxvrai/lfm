@@ -14,6 +14,8 @@ detected_by: alert
 rule: "A rule engine that runs on every request is code, and pushing rules is a deploy. Give it a staged rollout, a CPU budget per match, and a regex engine with a linear-time guarantee."
 postmortem: https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/
 sources: [https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/]
+timeline_tz: UTC
+timeline: ["13:31 = An approved change to XSS detection rules is merged", "13:42 = The change starts deploying automatically", "13:45 = First page: a synthetic WAF test fails", "14:02 = A global terminate of the WAF is proposed", "14:07 = Global WAF termination is executed", "14:09 = Traffic and CPU are back to expected levels worldwide", "14:52 = Fix verified and the WAF is re-enabled globally"]
 ---
 
 # One WAF regex exhausted every HTTP CPU core in Cloudflare's network for 27 minutes

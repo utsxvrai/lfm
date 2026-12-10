@@ -30,8 +30,11 @@ export function SiteFooter() {
             <li><Link href="/companies">Companies</Link></li>
             <li><Link href="/lessons">All lessons</Link></li>
             <li><Link href="/timeline">Timeline</Link></li>
+            <li><Link href="/on-this-day">On this day</Link></li>
+            <li><Link href="/quiz">Quiz: guess the root cause</Link></li>
+            <li><Link href="/compare/aws-vs-azure-vs-google-cloud">AWS vs Azure vs Google</Link></li>
             <li><a href="/random">Random incident</a></li>
-            <li><Link href="/subscribe">Subscribe (RSS)</Link></li>
+            <li><Link href="/subscribe">Subscribe</Link></li>
           </ul>
         </nav>
         <nav aria-label="By year">

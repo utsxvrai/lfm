@@ -4,6 +4,7 @@ import { allPatterns } from "@/lib/patterns";
 import { SITE } from "@/lib/site";
 import { allCompanies } from "@/lib/companies";
 import { allTech, allYears } from "@/lib/collections";
+import { COMPARISONS } from "@/lib/compare";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -14,6 +15,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...allPatterns().map((p) => ({ url: `${SITE}/patterns/${p.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     { url: `${SITE}/companies`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE}/lessons`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE}/on-this-day`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE}/quiz`, changeFrequency: "monthly", priority: 0.6 },
+    ...COMPARISONS.map((c) => ({ url: `${SITE}/compare/${c.slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${SITE}/years`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${SITE}/tech`, changeFrequency: "weekly", priority: 0.6 },
     ...allYears().map((y) => ({ url: `${SITE}/years/${y.year}`, changeFrequency: "monthly" as const, priority: 0.6 })),

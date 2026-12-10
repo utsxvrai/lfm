@@ -14,6 +14,9 @@ type Filters = {
 
 const EMPTY: Filters = { q: "", kind: null, topic: null, company: null, year: null };
 
+/** Rows per "Show more" step. */
+const PAGE = 40;
+
 /** Filters live in the query string so a filtered view is a shareable link. */
 function readUrl(): Filters {
   const p = new URLSearchParams(window.location.search);
@@ -45,14 +48,17 @@ function counted(entries: ArchiveEntry[], pick: (e: ArchiveEntry) => string[]): 
   return [...map.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 
-function matches(e: ArchiveEntry, f: Filters, names: Record<string, string>): boolean {
+/** slug -> text the search matches but the page never shows; loaded on first query. */
+type SearchIndex = Record<string, string>;
+
+function matches(e: ArchiveEntry, f: Filters, names: Record<string, string>, extra: SearchIndex | null): boolean {
   if (f.kind && e.kind !== f.kind) return false;
   if (f.topic && !e.topics.includes(f.topic)) return false;
   if (f.company && e.company !== f.company) return false;
   if (f.year && e.year !== f.year) return false;
   if (f.q) {
     const topicText = e.topics.map((t) => `${t} ${names[t] ?? ""}`).join(" ");
-    const hay = `${e.title} ${e.belief ?? ""} ${e.dek} ${e.company} ${topicText} ${e.stack.join(" ")} ${e.search}`.toLowerCase();
+    const hay = `${e.title} ${e.dek} ${e.company} ${topicText} ${extra?.[e.slug] ?? ""}`.toLowerCase();
     if (!f.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) return false;
   }
   return true;
@@ -125,6 +131,10 @@ export function ArchiveFilter({
   const name = (t: string) => topicNames[t] ?? pretty(t);
   const [f, setF] = useState<Filters>(EMPTY);
   const [ready, setReady] = useState(false);
+  // Rows rendered so far. Keeps the first paint (and the static HTML) small;
+  // filters still search the whole archive.
+  const [limit, setLimit] = useState(PAGE);
+  const [extra, setExtra] = useState<SearchIndex | null>(null);
 
   // Read the URL after mount; the static HTML is rendered unfiltered.
   useEffect(() => {
@@ -140,6 +150,21 @@ export function ArchiveFilter({
     }, 600);
     return () => window.clearTimeout(t);
   }, [f, ready]);
+
+  useEffect(() => setLimit(PAGE), [f]);
+
+  // Fetch the hidden search text the first time someone types.
+  useEffect(() => {
+    if (!f.q || extra) return;
+    let live = true;
+    fetch("/search-index.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: SearchIndex | null) => live && d && setExtra(d))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [f.q, extra]);
 
   const set = (patch: Partial<Filters>) => setF((prev) => ({ ...prev, ...patch }));
 
@@ -175,7 +200,7 @@ export function ArchiveFilter({
   }, [entries]);
   const maxPerYear = Math.max(1, ...years.map(([, c]) => c));
 
-  const shown = entries.filter((e) => matches(e, f, topicNames));
+  const shown = entries.filter((e) => matches(e, f, topicNames, extra));
 
   const pills: Array<{ label: string; clear: () => void }> = [];
   if (f.topic) pills.push({ label: name(f.topic), clear: () => set({ topic: null }) });
@@ -191,9 +216,13 @@ export function ArchiveFilter({
   const big = pills.length ? [] : shown.filter((e) => FAMOUS.has(e.company));
   const rest = pills.length ? shown : shown.filter((e) => !FAMOUS.has(e.company));
   const ordered = [...big, ...rest];
+  const visible = new Set(ordered.slice(0, limit));
+  const hidden = ordered.length - visible.size;
   const groups: Array<{ key: string; label: string; items: ArchiveEntry[] }> = [];
-  if (big.length) groups.push({ key: "big", label: "Big names", items: big });
+  const bigShown = big.filter((e) => visible.has(e));
+  if (bigShown.length) groups.push({ key: "big", label: "Big names", items: bigShown });
   for (const e of rest) {
+    if (!visible.has(e)) continue;
     const last = groups[groups.length - 1];
     if (last && last.key === String(e.year)) last.items.push(e);
     else groups.push({ key: String(e.year), label: String(e.year), items: [e] });
@@ -354,6 +383,14 @@ export function ArchiveFilter({
             </ol>
           </section>
         ))}
+
+        {hidden > 0 && (
+          <div className="show-more">
+            <button type="button" className="btn" onClick={() => setLimit((n) => n + PAGE)}>
+              Show {Math.min(PAGE, hidden)} more <span className="dimmer">· {hidden} left</span>
+            </button>
+          </div>
+        )}
 
         {shown.length === 0 && (
           <div className="py-16 text-center">

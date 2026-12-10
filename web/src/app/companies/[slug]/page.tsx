@@ -6,6 +6,8 @@ import { formatTimeLost } from "@/lib/content";
 import { prettyDate } from "@/components/ArchiveRow";
 import { Avatar } from "@/components/Avatar";
 import { OG_BASE, TWITTER_BASE, clip, withFeed } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+import { collectionLd, incidentLink } from "@/lib/ld";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -40,9 +42,11 @@ export default async function CompanyPage({ params }: Props) {
 
   const span = c.firstYear === c.lastYear ? String(c.firstYear) : `${c.firstYear}–${c.lastYear}`;
   const patterns = c.patterns.slice(0, 8);
+  const ld = collectionLd({ name: `${c.name} outages and incidents`, path: `/companies/${c.slug}`, crumbs: [{ name: "Companies", path: "/companies" }], items: c.incidents.map(incidentLink) });
 
   return (
     <div className="page-wide py-12 sm:py-14">
+      <JsonLd data={ld} />
       <Link href="/companies" className="text-[0.85rem] dimmer no-underline hover:underline">
         ← All companies
       </Link>

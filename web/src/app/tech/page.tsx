@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { allTech } from "@/lib/collections";
 import { OG_BASE, TWITTER_BASE, withFeed } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+import { collectionLd, incidentLink } from "@/lib/ld";
 
 export const metadata: Metadata = {
   title: "Outages by technology",
@@ -13,8 +15,10 @@ export const metadata: Metadata = {
 
 export default function TechIndex() {
   const tech = allTech();
+  const ld = collectionLd({ name: "Outages by technology", path: "/tech", items: tech.map((t) => ({ name: `${t.name} outages`, path: `/tech/${t.slug}` })) });
   return (
     <div className="page-wide py-12 sm:py-14">
+      <JsonLd data={ld} />
       <header className="page-head">
         <p className="eyebrow">Technology</p>
         <h1>Outages by technology</h1>

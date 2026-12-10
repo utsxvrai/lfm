@@ -3,6 +3,8 @@ import Link from "next/link";
 import { allIncidents } from "@/lib/content";
 import { allPatterns } from "@/lib/patterns";
 import { OG_BASE, TWITTER_BASE, withFeed } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+import { collectionLd, incidentLink } from "@/lib/ld";
 
 const count = allIncidents().filter((i) => i.rule).length;
 
@@ -27,9 +29,11 @@ export default function LessonsPage() {
   const groups = patterns
     .map((p) => ({ p, items: p.incidents.filter((i) => i.rule && home(i.topics) === p.slug) }))
     .filter((g) => g.items.length > 0);
+  const ld = collectionLd({ name: "Lessons from production outages", path: "/lessons", items: groups.flatMap((g) => g.items).map(incidentLink) });
 
   return (
     <div className="wrap py-12 sm:py-16">
+      <JsonLd data={ld} />
       <header className="page-head">
         <p className="eyebrow">Lessons</p>
         <h1>{count} lessons from real production outages</h1>

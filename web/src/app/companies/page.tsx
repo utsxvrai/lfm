@@ -3,19 +3,23 @@ import Link from "next/link";
 import { allCompanies } from "@/lib/companies";
 import { Avatar } from "@/components/Avatar";
 import { OG_BASE, TWITTER_BASE, withFeed } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+import { collectionLd, incidentLink } from "@/lib/ld";
 
 export const metadata: Metadata = {
-  title: "Companies",
+  title: "Tech company outages and postmortems, by company",
   description: "Outages and incidents grouped by company: Google, Microsoft, Cloudflare, Amazon, GitHub and more, each from the official postmortem.",
   alternates: withFeed("/companies"),
-  openGraph: { ...OG_BASE, url: "/companies", title: "Companies — Learn From Mistakes", images: ["/opengraph-image"] },
+  openGraph: { ...OG_BASE, url: "/companies", title: "Tech company outages, by company — Learn From Mistakes", images: ["/opengraph-image"] },
   twitter: TWITTER_BASE,
 };
 
 export default function CompaniesPage() {
   const companies = allCompanies();
+  const ld = collectionLd({ name: "Outages by company", path: "/companies", items: companies.map((c) => ({ name: `${c.name} outages`, path: `/companies/${c.slug}` })) });
   return (
     <div className="page-wide py-12 sm:py-14">
+      <JsonLd data={ld} />
       <header className="page-head">
         <p className="eyebrow">Companies</p>
         <h1>Who broke what</h1>

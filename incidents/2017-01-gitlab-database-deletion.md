@@ -14,6 +14,8 @@ detected_by: engineers
 rule: "A backup you have never restored from is a hope, not a backup: give it an owner and test restores on a schedule."
 postmortem: https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/
 sources: [https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/]
+timeline_tz: UTC
+timeline: ["Jan 31 ±17:20 = An engineer takes a manual LVM snapshot of production", "±19:00 = Database load climbs", "±23:00 = Replication to the secondary falls behind and fails", "±23:30 = A wipe meant for the secondary runs on the primary", "Feb 1 17:00 = Database restored without webhooks", "~18:00 = Final steps including webhooks done"]
 ---
 
 # GitLab.com deleted its primary database and found its backups didn't work
