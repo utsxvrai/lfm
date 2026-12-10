@@ -5,12 +5,20 @@ import { allPatterns, patternName } from "@/lib/patterns";
 import { ArchiveFilter } from "@/components/ArchiveFilter";
 import { Avatar } from "@/components/Avatar";
 import { prettyDate } from "@/components/ArchiveRow";
+import { FeaturedCarousel } from "@/components/FeaturedCarousel";
 import { withFeed } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: withFeed("/") };
 
-/** The story the hero leads with: the one most readers already half-know. */
-const FEATURED = "2017-02-amazon-s3-us-east-1";
+/** "Start here": stories most engineers have already half-heard of, in rotation. */
+const FEATURED = [
+  "2017-02-amazon-s3-us-east-1",
+  "2012-08-knight-capital-power-peg",
+  "2024-07-crowdstrike-channel-file-291",
+  "2017-01-gitlab-database-deletion",
+  "2021-10-meta-facebook-backbone-bgp-dns",
+  "2019-07-cloudflare-waf-regex-cpu-exhaustion",
+];
 
 /** Broad buckets that would crowd out the interesting patterns in the strip. */
 const STRIP_SKIP = new Set(["software-bug", "security"]);
@@ -22,7 +30,18 @@ export default function Home() {
   const timed = content.incidents.filter((i) => (i.durationMin ?? 0) > 0);
   const longest = [...timed].sort((a, b) => (b.durationMin ?? 0) - (a.durationMin ?? 0)).slice(0, 6);
   const span = years.length ? Math.max(...years) - Math.min(...years) + 1 : 0;
-  const featured = incidentBySlug(FEATURED) ?? content.incidents[0];
+  const featured = FEATURED.map((slug) => incidentBySlug(slug))
+    .filter((i) => i !== undefined)
+    .map((i) => ({
+      slug: i.slug,
+      kind: i.kind,
+      company: i.company,
+      date: prettyDate(i.date),
+      year: i.year,
+      readingTime: i.readingTime,
+      title: i.belief ?? i.title,
+      dek: i.dek ?? "",
+    }));
   const strip = allPatterns()
     .filter((p) => !STRIP_SKIP.has(p.slug))
     .slice(0, 8);
@@ -63,31 +82,7 @@ export default function Home() {
           </dl>
         </div>
 
-        {featured && (
-          <Link
-            href={`/incidents/${featured.slug}`}
-            className={`featured k-${featured.kind} no-underline`}
-            data-lfm-nav="hero-featured"
-          >
-            <span className="featured-top">
-              <span className="featured-badge">
-                <span className="dot" aria-hidden="true" />
-                Featured · {featured.kind.replace(/-/g, " ")}
-              </span>
-              <span className="tnum">{featured.readingTime} min read</span>
-            </span>
-            <span className="featured-co">
-              <Avatar name={featured.company} size={36} />
-              <span>
-                <b>{featured.company}</b>
-                <span className="tnum">{prettyDate(featured.date)}</span>
-              </span>
-            </span>
-            <span className="featured-title">{featured.belief ?? featured.title}</span>
-            <span className="featured-dek">{featured.dek}</span>
-            <span className="featured-cta">Read the story →</span>
-          </Link>
-        )}
+        {featured.length > 0 && <FeaturedCarousel stories={featured} />}
       </section>
 
       <nav className="pattern-strip" aria-label="Patterns">

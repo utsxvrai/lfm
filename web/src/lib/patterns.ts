@@ -37,6 +37,46 @@ const COPY: Record<string, { name: string; blurb: string }> = {
   regex: { name: "Regex", blurb: "One regular expression, one pathological input, every CPU pinned." },
 };
 
+/**
+ * How people phrase a search for this pattern, singular ("data leak" →
+ * "data leak examples"). Falls back to the lower-cased pattern name.
+ */
+const TERM: Record<string, string> = {
+  "software-bug": "software bug",
+  security: "security incident",
+  "cascading-failure": "cascading failure",
+  automation: "automation failure",
+  auth: "authentication outage",
+  capacity: "capacity outage",
+  "data-leak": "data leak",
+  "config-change": "configuration change outage",
+  networking: "network outage",
+  deploy: "bad deployment",
+  dependency: "dependency failure",
+  "human-error": "human error outage",
+  "supply-chain": "supply chain attack",
+  bgp: "BGP outage",
+  monitoring: "monitoring failure",
+  database: "database outage",
+  backup: "backup failure",
+  dns: "DNS outage",
+  rollback: "failed rollback",
+  "power-cooling": "data center power outage",
+  certificate: "certificate outage",
+  cache: "cache failure",
+  storage: "storage outage",
+  replication: "replication failure",
+  hardware: "hardware failure",
+  migration: "failed migration",
+  "time-handling": "time bug",
+  ddos: "DDoS attack",
+  regex: "regex outage",
+};
+
+export function patternTerm(slug: string): string {
+  return TERM[slug] ?? patternName(slug).toLowerCase();
+}
+
 /** Broad buckets that tag a third of the archive each; listed after the specific patterns. */
 const CATCH_ALL = new Set(["software-bug", "security"]);
 

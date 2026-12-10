@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { allPatterns, patternBySlug } from "@/lib/patterns";
+import { allPatterns, patternBySlug, patternTerm } from "@/lib/patterns";
 import { formatTimeLost } from "@/lib/content";
 import { prettyDate } from "@/components/ArchiveRow";
 import { Avatar } from "@/components/Avatar";
-import { OG_BASE, TWITTER_BASE, clip, withFeed } from "@/lib/site";
+import { OG_BASE, SITE, TWITTER_BASE, clip, withFeed } from "@/lib/site";
 import { companyHref } from "@/lib/companies";
 
 type Props = { params: Promise<{ topic: string }> };
@@ -16,12 +16,15 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { topic } = await params;
   const p = patternBySlug(topic);
   if (!p) return {};
-  const title = `${p.name}: ${p.incidents.length} real incidents`;
-  const description = `${p.blurb} ${p.incidents.length} incidents at ${p.companies.slice(0, 4).join(", ")} and more, rebuilt from their postmortems.`;
+  const term = patternTerm(p.slug);
+  const title = `${cap(term)} examples: ${p.incidents.length} real incidents, explained`;
+  const description = `${p.incidents.length} real ${term} examples at ${p.companies.slice(0, 4).join(", ")} and more, each rebuilt from the company's own postmortem with the lesson it teaches. ${p.blurb}`;
   return {
     title,
     description: clip(description),
@@ -39,9 +42,27 @@ export default async function PatternPage({ params }: Props) {
   const span = p.firstYear === p.lastYear ? String(p.firstYear) : `${p.firstYear}–${p.lastYear}`;
   // A list of 1s says nothing; only show the company breakdown when someone repeats.
   const repeats = p.companies.length < p.incidents.length;
+  const term = patternTerm(p.slug);
+  const listLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `${cap(term)} examples`,
+    numberOfItems: p.incidents.length,
+    itemListElement: p.incidents.map((i, n) => ({
+      "@type": "ListItem",
+      position: n + 1,
+      url: `${SITE}/incidents/${i.slug}`,
+      name: i.title,
+    })),
+  };
 
   return (
     <div className="page-wide py-12 sm:py-14">
+      <script
+        type="application/ld+json"
+        // Static, build-time data from our own frontmatter; `<` is escaped so it can't close the tag.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd).replace(/</g, "\\u003c") }}
+      />
       <Link href="/patterns" className="text-[0.85rem] dimmer no-underline hover:underline">
         ← All patterns
       </Link>
@@ -79,7 +100,7 @@ export default async function PatternPage({ params }: Props) {
 
           <section className="mt-12" aria-labelledby="list-title">
             <h2 id="list-title" className="section-title">
-              Every incident, and what it teaches
+              {p.incidents.length} real {term} examples, and what each one teaches
             </h2>
             <ol className="lesson-list mt-4">
               {p.incidents.map((i) => (
