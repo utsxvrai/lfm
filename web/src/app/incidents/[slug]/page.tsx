@@ -10,6 +10,8 @@ import { patternName, patternBySlug } from "@/lib/patterns";
 import { SITE, TWITTER_BASE, clip, withFeed } from "@/lib/site";
 import { companyHref } from "@/lib/companies";
 import { LessonCard } from "@/components/LessonCard";
+import { EmailSignup } from "@/components/EmailSignup";
+import { NextStoryBar } from "@/components/NextStoryBar";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -228,6 +230,8 @@ export default async function IncidentPage({ params }: Props) {
           <LessonCard rule={post.rule} company={post.company} year={post.year} path={`/incidents/${post.slug}`} />
         )}
 
+        <EmailSignup source="article" />
+
         {related.length > 0 && (
           <section className="read-next mt-12" aria-labelledby="read-next-title">
             <h2 id="read-next-title" className="section-title">
@@ -276,6 +280,13 @@ export default async function IncidentPage({ params }: Props) {
             </Link>
           )}
         </nav>
+        {related[0] && (
+          <NextStoryBar
+            slug={related[0].slug}
+            company={related[0].company}
+            title={related[0].belief ?? related[0].title}
+          />
+        )}
       </article>
 
       {showToc ? <Toc toc={post.toc} /> : <span />}

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { CopyField } from "@/components/CopyField";
+import { EmailSignup } from "@/components/EmailSignup";
 import { OG_BASE, SITE, TWITTER_BASE, withFeed } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Subscribe",
-  description: "Get every new incident write-up in your RSS reader, or follow along on X.",
+  description: "Get one production outage a week by email, in your RSS reader, or on X.",
   alternates: withFeed("/subscribe"),
   openGraph: { ...OG_BASE, url: "/subscribe", title: "Subscribe — Learn From Mistakes", images: ["/opengraph-image"] },
   twitter: TWITTER_BASE,
@@ -24,11 +25,15 @@ export default function SubscribePage() {
         <p className="eyebrow">Subscribe</p>
         <h1>Get the next one when it&apos;s written</h1>
         <p className="page-lede">
-          New incidents land here as their postmortems come out. Two ways to hear about them — no email, no signup.
+          New incidents land here as their postmortems come out. Get them by email, RSS, or on X.
         </p>
       </header>
 
-      <section className="sub-card mt-10" aria-labelledby="rss-title">
+      <div className="mt-10">
+        <EmailSignup source="subscribe-page" />
+      </div>
+
+      <section className="sub-card mt-4" aria-labelledby="rss-title">
         <h2 id="rss-title" className="section-title">
           RSS
         </h2>

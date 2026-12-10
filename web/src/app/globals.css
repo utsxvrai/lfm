@@ -2773,3 +2773,154 @@ a.chip:hover {
     grid-column: 1 / -1;
   }
 }
+
+/* ------------------------------------------------------------- email signup */
+.signup {
+  margin-top: 2.5rem;
+  padding: 1.5rem 1.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.signup-title {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.signup-text {
+  margin-top: 0.35rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.signup-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.signup-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--plane);
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+
+.signup-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.signup-btn {
+  padding: 0.6rem 1.2rem;
+}
+
+.signup-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Honeypot: off-screen, never seen or tabbed to. */
+.signup-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.signup-done {
+  margin-top: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.signup-error {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--danger-text);
+}
+
+@media (max-width: 420px) {
+  .signup-form {
+    flex-direction: column;
+  }
+}
+
+/* ------------------------------------------------------------- next-story bar (phones) */
+.next-bar {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .next-bar {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 0.6rem 0.7rem 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+    transform: translateY(140%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+  .next-bar.on {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .next-bar-link {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 0.1rem;
+    color: inherit;
+  }
+  .next-bar-k {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  .next-bar-t {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .next-bar-x {
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border: 0;
+    border-radius: 99px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 860px) and (prefers-reduced-motion: reduce) {
+  .next-bar { transition: none; }
+}

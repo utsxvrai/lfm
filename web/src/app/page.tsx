@@ -161,7 +161,7 @@ export default function Home() {
             <p id="sub-title" className="side-title">
               Get the next one
             </p>
-            <p className="side-text">New write-ups land as their postmortems come out. RSS, no signup.</p>
+            <p className="side-text">One outage a week by email, or follow by RSS.</p>
             <Link href="/subscribe" className="btn btn-solid side-btn no-underline" data-lfm-nav="sidebar-subscribe">
               Subscribe
             </Link>
