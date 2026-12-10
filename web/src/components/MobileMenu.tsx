@@ -9,6 +9,9 @@ const LINKS = [
   { href: "/patterns", label: "Patterns", match: (p: string) => p.startsWith("/patterns") },
   { href: "/companies", label: "Companies", match: (p: string) => p.startsWith("/companies") },
   { href: "/timeline", label: "Timeline", match: (p: string) => p.startsWith("/timeline") },
+  { href: "/on-this-day", label: "On this day", match: (p: string) => p.startsWith("/on-this-day") },
+  { href: "/compare/aws-vs-azure-vs-google-cloud", label: "Compare: AWS vs Azure vs Google", match: (p: string) => p.startsWith("/compare") },
+  { href: "/quiz", label: "Quiz: guess the root cause", match: (p: string) => p.startsWith("/quiz") },
   { href: "/subscribe", label: "Subscribe", match: (p: string) => p.startsWith("/subscribe") },
 ];
 

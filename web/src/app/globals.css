@@ -2593,14 +2593,15 @@ a.chip:hover {
 }
 
 /* ------------------------------------------------------------ mobile menu
-   Under 860px the inline section links and Follow give way to one menu
+   Under 1180px the inline section links and Follow give way to one menu
    button; the panel drops down under the sticky header. */
 
 .mobile-menu {
   display: none;
 }
 
-@media (max-width: 860px) {
+/* Seven section links need ~1180px next to the logo and actions. */
+@media (max-width: 1180px) {
   .site-nav,
   .follow-btn {
     display: none !important;
@@ -3313,4 +3314,15 @@ a.chip:hover {
 .cmp-latest a:hover .cmp-t {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.nav-new {
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  vertical-align: 0.1em;
+  color: var(--accent);
+  background: var(--accent-wash);
 }
