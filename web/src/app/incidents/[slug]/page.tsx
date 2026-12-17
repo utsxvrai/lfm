@@ -267,7 +267,7 @@ export default async function IncidentPage({ params }: Props) {
             <ol className="lesson-list mt-3">
               {related.map((r) => (
                 <li key={r.slug}>
-                  <Link href={`/incidents/${r.slug}`} className="lesson no-underline" data-lfm-nav="read-next" data-lfm-post={r.slug}>
+                  <Link href={`/incidents/${r.slug}`} className="lesson no-underline" data-lfm-nav="read-next">
                     <span className="lesson-meta">
                       <Avatar name={r.company} size={20} />
                       <span className="co">{r.company}</span>

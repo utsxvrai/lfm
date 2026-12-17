@@ -20,8 +20,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = techBySlug(slug);
   if (!t) return {};
   const companies = [...new Set(t.incidents.map((i) => i.company))];
-  const title = `${t.name} outages and incidents: ${t.incidents.length} postmortems explained`;
-  const description = `Real production incidents involving ${t.name} at ${companies.slice(0, 4).join(", ")} and more: what broke, why, and the lesson, from each official postmortem.`;
+  // Search Console shows these pages found via "<tech> issue(s)" and "<tech>
+  // outage" searches, so the title uses both words.
+  const title = `${t.name} outages and issues: ${t.incidents.length} real incidents explained`;
+  const at = companies.length > 4 ? `${companies.slice(0, 4).join(", ")} and more` : companies.join(", ");
+  const description = `Real ${t.name} outages and issues at ${at}: what broke, why, and the lesson, from each official postmortem.`;
   return {
     title,
     description: clip(description),

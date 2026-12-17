@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { SITE } from "@/lib/site";
+import { track } from "@/lib/track";
 
 /** The post's one-line rule as a quotable card: copy it, or post it on X. */
 export function LessonCard({ rule, company, year, path }: { rule: string; company: string; year: number; path: string }) {
@@ -12,6 +13,7 @@ export function LessonCard({ rule, company, year, path }: { rule: string; compan
   async function copy() {
     try {
       await navigator.clipboard.writeText(`${quote}\n${url}`);
+      track("share_clicked", { target: "lesson", method: "copy", from_path: path });
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -29,14 +31,14 @@ export function LessonCard({ rule, company, year, path }: { rule: string; compan
         From {company}, {year}
       </p>
       <div className="share-row mt-4">
-        <button type="button" className="btn" onClick={copy} data-lfm-nav="lesson-copy">
+        <button type="button" className="btn" onClick={copy}>
           {copied ? "Copied ✓" : "Copy lesson"}
         </button>
         <a
           className="btn no-underline"
           target="_blank"
           rel="noreferrer"
-          data-lfm-nav="lesson-x"
+          data-lfm-share="lesson"
           href={`https://x.com/intent/post?text=${encodeURIComponent(quote)}&url=${encodeURIComponent(url)}`}
         >
           Post on X

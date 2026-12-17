@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { track } from "@/lib/track";
 
 /**
  * Signups go to FormSubmit, which emails each one to the site owner. No
@@ -33,8 +34,10 @@ export function EmailSignup({ source, compact = false }: { source: string; compa
         }),
       });
       setState(res.ok ? "done" : "error");
+      track("signup_submitted", { source, ok: res.ok });
     } catch {
       setState("error");
+      track("signup_submitted", { source, ok: false });
     }
   }
 

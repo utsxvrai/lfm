@@ -19,13 +19,21 @@ export const dynamicParams = false;
 
 const noun = (n: number) => (n === 1 ? "incident" : "incidents");
 
+/** "2026-08-17" -> "Aug 2026". */
+const monthYear = (iso: string) =>
+  new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const c = companyBySlug(slug);
   if (!c) return {};
   const n = c.incidents.length;
-  const title = `${c.name} outages and incidents: ${n} postmortem${n === 1 ? "" : "s"} explained`;
-  const description = `${n} ${c.name} ${noun(n)} (${c.firstYear === c.lastYear ? c.firstYear : `${c.firstYear}–${c.lastYear}`}), each rebuilt from the official postmortem: what engineers believed, what actually happened, and the lesson.`;
+  const span = c.firstYear === c.lastYear ? String(c.firstYear) : `${c.firstYear}–${c.lastYear}`;
+  // "<Company> outage history" is how people search after an outage; naming the
+  // newest incident makes the snippet specific instead of a template.
+  const title = `${c.name} outage history: ${n} postmortem${n === 1 ? "" : "s"} explained (${span})`;
+  const latest = c.incidents[0];
+  const description = `Every ${c.name} outage and incident from ${span}, rebuilt from the official postmortem. Latest, ${monthYear(latest.date)}: ${latest.title}`;
   return {
     title,
     description: clip(description),
@@ -57,7 +65,7 @@ export default async function CompanyPage({ params }: Props) {
             <p className="eyebrow">Company</p>
             <h1 className="flex items-center gap-3">
               <Avatar name={c.name} size={40} />
-              {c.name}
+              {c.name} outage history
             </h1>
             <p className="page-lede">
               Every {c.name} incident in the archive, rebuilt from the official postmortem or report.
@@ -91,8 +99,7 @@ export default async function CompanyPage({ params }: Props) {
                   <Link
                     href={`/incidents/${i.slug}`}
                     className="lesson no-underline"
-                    data-lfm-post={i.slug}
-                    data-lfm-post-title={i.title}
+                    data-lfm-nav="company-list"
                   >
                     <span className="lesson-meta">
                       <span className="tnum">{prettyDate(i.date)}</span>

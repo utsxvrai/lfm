@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { allPatterns, patternBySlug, patternTerm } from "@/lib/patterns";
+import { allPatterns, patternAlso, patternBySlug, patternTerm } from "@/lib/patterns";
 import { formatTimeLost } from "@/lib/content";
 import { prettyDate } from "@/components/ArchiveRow";
 import { Avatar } from "@/components/Avatar";
@@ -24,7 +24,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return {};
   const term = patternTerm(p.slug);
   const title = `${cap(term)} examples: ${p.incidents.length} real incidents, explained`;
-  const description = `${p.incidents.length} real ${term} examples at ${p.companies.slice(0, 4).join(", ")} and more, each rebuilt from the company's own postmortem with the lesson it teaches. ${p.blurb}`;
+  const also = patternAlso(p.slug);
+  const at = p.companies.length > 4 ? `${p.companies.slice(0, 4).join(", ")} and more` : p.companies.join(", ");
+  const description = `${p.incidents.length} real ${term}${also ? ` (${also})` : ""} examples at ${at}, each rebuilt from the company's own postmortem with the lesson it teaches. ${p.blurb}`;
   return {
     title,
     description: clip(description),
@@ -108,8 +110,7 @@ export default async function PatternPage({ params }: Props) {
                   <Link
                     href={`/incidents/${i.slug}`}
                     className="lesson no-underline"
-                    data-lfm-post={i.slug}
-                    data-lfm-post-title={i.title}
+                    data-lfm-nav="pattern-list"
                   >
                     <span className="lesson-meta">
                       <Avatar name={i.company} size={20} />

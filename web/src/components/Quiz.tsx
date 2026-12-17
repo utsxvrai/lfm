@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { track } from "@/lib/track";
 
 export type QuizQuestion = {
   slug: string;
@@ -60,6 +61,7 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
             href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}
             target="_blank"
             rel="noreferrer"
+            data-lfm-share="quiz"
           >
             Share on X
           </a>
@@ -68,6 +70,7 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
             href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
             target="_blank"
             rel="noreferrer"
+            data-lfm-share="quiz"
           >
             Share on LinkedIn
           </a>
@@ -80,6 +83,7 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
     if (picked) return;
     setPicked(slug);
     if (slug === q.answer) setScore((s) => s + 1);
+    track("quiz_answered", { question: n + 1, correct: slug === q.answer, slug: q.slug });
   };
 
   return (
@@ -124,6 +128,7 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
               type="button"
               className="btn btn-solid"
               onClick={() => {
+                if (n + 1 >= round.length) track("quiz_finished", { score, total: round.length });
                 setN((x) => x + 1);
                 setPicked(null);
               }}

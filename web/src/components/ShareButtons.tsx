@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { SITE } from "@/lib/site";
+import { track } from "@/lib/track";
 
 /** Copy-link and share-on-X: in the article's left rail, and inline on narrow screens. */
 export function ShareButtons({ title, path, className = "" }: { title: string; path: string; className?: string }) {
@@ -13,10 +14,12 @@ export function ShareButtons({ title, path, className = "" }: { title: string; p
     try {
       // Phones get the native share sheet; desktops copy the link.
       if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
+        track("share_clicked", { target: "article", method: "native", from_path: path });
         await navigator.share({ title, url });
         return;
       }
       await navigator.clipboard.writeText(url);
+      track("share_clicked", { target: "article", method: "copy", from_path: path });
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -35,6 +38,7 @@ export function ShareButtons({ title, path, className = "" }: { title: string; p
           className="btn no-underline"
           target="_blank"
           rel="noreferrer"
+          data-lfm-share="article"
           href={`https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`}
         >
           Post on X

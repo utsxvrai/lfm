@@ -77,6 +77,16 @@ export function patternTerm(slug: string): string {
   return TERM[slug] ?? patternName(slug).toLowerCase();
 }
 
+/**
+ * Other names people search for a pattern by, from Search Console queries.
+ * Used in the description only; the title keeps the one term.
+ */
+const ALSO: Record<string, string> = {
+  "data-leak": "data leakage",
+};
+
+export const patternAlso = (slug: string): string | null => ALSO[slug] ?? null;
+
 /** Broad buckets that tag a third of the archive each; listed after the specific patterns. */
 const CATCH_ALL = new Set(["software-bug", "security"]);
 

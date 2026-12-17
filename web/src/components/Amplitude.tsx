@@ -1,9 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { TRACK_EVENT, type TrackDetail, type TrackProps } from "@/lib/track";
 
 const API_KEY = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY;
+/**
+ * `next dev` prints events to the console instead of sending them, key or no
+ * key, so localhost clicks never land in the real project's numbers.
+ */
+const DEV_LOG = process.env.NODE_ENV === "development";
+const ENABLED = Boolean(API_KEY) || DEV_LOG;
 
 /**
  * Behavioural analytics, loaded only when a key is configured.
@@ -15,141 +22,215 @@ const API_KEY = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY;
  *
  * The SDK is the heaviest thing on an otherwise static page, so it is
  * imported dynamically after first paint: the article renders and becomes
- * readable before any analytics code is fetched. With no key set, this
+ * readable before any analytics code is fetched. Events raised before it
+ * arrives are queued, not lost. With no key set in production, this
  * component costs one `if` and ships nothing.
  *
- * Four events, each answering a question worth asking:
- *   page_viewed    — which pages get opened at all
- *   post_opened    — which mistake someone chose from the index
- *   nav_clicked    — header / sidebar navigation
- *   outbound_click — does anyone leave for X or GitHub
- *   filter_applied — what people look for in the archive (debounced)
+ * Events, each answering a question worth asking:
+ *   page_viewed      — which pages get opened at all (kind groups them)
+ *   post_opened      — which story someone chose, and from which list
+ *   read_progress    — how far into a story people get (25/50/75/100)
+ *   share_clicked    — copy link, native share, X, LinkedIn
+ *   signup_submitted — email signups, and whether they went through
+ *   quiz_answered / quiz_finished — is the quiz played, and to the end
+ *   nav_clicked      — header, sidebar and collection navigation
+ *   outbound_click   — does anyone leave for X or GitHub
+ *   filter_applied   — what people look for in the archive (debounced)
+ * Web vitals, sessions and referrer/UTM attribution come from the SDK.
  */
 export function Amplitude() {
   const pathname = usePathname();
-  const wired = useRef(false);
 
   useEffect(() => {
-    if (!API_KEY || wired.current) return;
-    wired.current = true;
-
-    let cancelled = false;
-    import("@amplitude/analytics-browser").then((amplitude) => {
-      if (cancelled) return;
-      amplitude.init(API_KEY, {
-        // Nobody to identify, so device-scoped only. Attribution is on so the
-        // referrer that brought someone in survives onto later events.
-        defaultTracking: {
-          attribution: true,
-          pageViews: false,
-          sessions: true,
-          formInteractions: false,
-          fileDownloads: false,
-        },
-      });
-      wireClicks(amplitude);
-      wireFilters(amplitude);
-    });
-
-    return () => {
-      cancelled = true;
-    };
+    if (!ENABLED) return;
+    load();
+    const offs = [wireClicks(), wireFilters(), wireTrack()];
+    return () => offs.forEach((off) => off());
   }, []);
 
   /* A route change is a new page view — including client-side navigations,
      which don't reload the document and so fire nothing on their own. */
   useEffect(() => {
-    if (!API_KEY) return;
-    import("@amplitude/analytics-browser").then((amplitude) => {
-      amplitude.track("page_viewed", {
-        path: pathname,
-        kind: kindOf(pathname),
-        referrer: document.referrer || null,
-      });
-    });
+    if (!ENABLED) return;
+    send("page_viewed", { path: pathname, kind: kindOf(pathname), referrer: document.referrer || null });
+    const story = /^\/incidents\/([^/]+)\/?$/.exec(pathname);
+    return story ? watchReading(story[1]) : undefined;
   }, [pathname]);
 
   return null;
 }
 
+/* ------------------------------------------------------------------ sink */
+
+type Sink = (name: string, props: TrackProps) => void;
+
+let sink: Sink | null = null;
+let loading = false;
+const queue: Array<[string, TrackProps]> = [];
+
+function send(name: string, props: TrackProps) {
+  if (sink) sink(name, props);
+  else queue.push([name, props]);
+}
+
+function ready(s: Sink) {
+  sink = s;
+  for (const [name, props] of queue.splice(0)) s(name, props);
+}
+
+function load() {
+  if (loading) return;
+  loading = true;
+  if (DEV_LOG || !API_KEY) {
+    ready((name, props) => console.info(`[lfm] ${name}`, JSON.stringify(props)));
+    return;
+  }
+  const key = API_KEY;
+  void import("@amplitude/analytics-browser").then((amplitude) => {
+    amplitude.init(key, {
+      // Nobody to identify, so device-scoped only. Attribution keeps the
+      // referrer and UTM tags that brought someone in on later events.
+      autocapture: {
+        attribution: true,
+        sessions: true,
+        webVitals: true,
+        pageViews: false,
+        formInteractions: false,
+        fileDownloads: false,
+        elementInteractions: false,
+      },
+    });
+    ready((name, props) => {
+      amplitude.track(name, props);
+    });
+  });
+}
+
 /* --------------------------------------------------------------- helpers */
 
-type Amp = typeof import("@amplitude/analytics-browser");
-
-/** /mistakes/001-x -> "mistake", so one chart can span every post. */
+/** "/" -> "home", "/patterns" -> "patterns", "/incidents/x" -> "incidents/*". */
 function kindOf(path: string): string {
-  if (path === "/") return "index";
-  if (path.startsWith("/mistakes/")) return "mistake";
-  if (path.startsWith("/incidents/")) return "incident";
-  return path.replace(/^\//, "") || "index";
+  const [first, second] = path.split("/").filter(Boolean);
+  if (!first) return "home";
+  return second ? `${first}/*` : first;
+}
+
+const MILESTONES = [25, 50, 75, 100];
+
+/**
+ * How far into a story someone gets, measured against the article body so the
+ * read-next list and footer don't count as reading. Each milestone fires once
+ * per view, with seconds since the page opened: a two-second fling to the
+ * bottom and a four-minute read both reach 100, and only the time tells them
+ * apart.
+ */
+function watchReading(slug: string): () => void {
+  const start = performance.now();
+  const hit = new Set<number>();
+  let frame = 0;
+
+  function stop() {
+    window.removeEventListener("scroll", schedule);
+    window.removeEventListener("resize", schedule);
+    if (frame) cancelAnimationFrame(frame);
+  }
+
+  function check() {
+    frame = 0;
+    const body = document.querySelector<HTMLElement>("article .prose");
+    if (!body) return;
+    const rect = body.getBoundingClientRect();
+    if (rect.height <= 0) return;
+    const seen = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / rect.height)) * 100;
+    for (const m of MILESTONES) {
+      if (seen >= m && !hit.has(m)) {
+        hit.add(m);
+        send("read_progress", { slug, percent: m, seconds: Math.round((performance.now() - start) / 1000) });
+      }
+    }
+    if (hit.size === MILESTONES.length) stop();
+  }
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(check);
+  }
+
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule, { passive: true });
+  schedule();
+  return stop;
 }
 
 /**
  * One delegated listener for every link on the site. Capture phase, so it runs
  * before Next's router swallows the click on internal navigations.
  *
- * Links carry `data-lfm-*` attributes rather than being matched by href
- * patterns here — that keeps the tracking correct when URLs change.
+ * Stories are recognised by their /incidents/<slug> URL, so every list counts
+ * without each one opting in; `data-lfm-nav` names the list it came from.
+ * Share links carry `data-lfm-share` so they count as shares, not exits.
  */
-function wireClicks(amplitude: Amp) {
-  document.addEventListener(
-    "click",
-    (e) => {
-      const a = (e.target as HTMLElement | null)?.closest?.("a");
-      if (!a) return;
+function wireClicks(): () => void {
+  const onClick = (e: MouseEvent) => {
+    const a = (e.target as HTMLElement | null)?.closest?.("a");
+    const href = a?.getAttribute("href");
+    if (!a || !href) return;
 
-      const href = a.getAttribute("href") ?? "";
-      if (!href) return;
+    let url: URL;
+    try {
+      url = new URL(href, location.href);
+    } catch {
+      return;
+    }
+    if (url.protocol !== "http:" && url.protocol !== "https:") return;
 
-      const from = location.pathname;
-      const label = (a.textContent ?? "").trim().slice(0, 80);
+    const from = location.pathname;
+    const label = (a.textContent ?? "").trim().slice(0, 80);
 
-      // Leaving the site — X, GitHub, LinkedIn. The closest thing to a
-      // conversion this site has.
-      if (/^https?:\/\//.test(href)) {
-        let host = "";
-        try {
-          host = new URL(href).host;
-        } catch {
-          return;
-        }
-        if (host === location.host) return;
-        amplitude.track("outbound_click", { host, href, label, from_path: from });
-        return;
-      }
+    const share = a.dataset.lfmShare;
+    if (share) {
+      send("share_clicked", { target: share, method: url.host.replace(/^www\./, ""), from_path: from });
+      return;
+    }
 
-      // Opening a specific mistake from a list.
-      const postSlug = a.dataset.lfmPost;
-      if (postSlug) {
-        amplitude.track("post_opened", {
-          slug: postSlug,
-          num: a.dataset.lfmPostNum ?? null,
-          title: a.dataset.lfmPostTitle ?? null,
-          position: a.dataset.lfmPostPos ? Number(a.dataset.lfmPostPos) : null,
-          from_path: from,
-        });
-        return;
-      }
+    // Leaving the site — X, GitHub, a postmortem source.
+    if (url.host !== location.host) {
+      send("outbound_click", { host: url.host, href: url.href, label, from_path: from });
+      return;
+    }
 
-      // Site nav: header brand and sidebar links.
-      const nav = a.dataset.lfmNav;
-      if (nav) {
-        amplitude.track("nav_clicked", { to: nav, href, label, from_path: from });
-      }
-    },
-    true,
-  );
+    const story = /^\/incidents\/([^/]+)\/?$/.exec(url.pathname);
+    if (story) {
+      send("post_opened", { slug: story[1], via: a.dataset.lfmNav ?? null, from_path: from });
+      return;
+    }
+
+    const nav = a.dataset.lfmNav;
+    if (nav) send("nav_clicked", { to: nav, href: url.pathname, label, from_path: from });
+  };
+  document.addEventListener("click", onClick, true);
+  return () => document.removeEventListener("click", onClick, true);
 }
 
 /**
  * The archive filter dispatches `lfm:filter` (already debounced) rather than
  * importing the SDK itself, so the filter stays analytics-free.
  */
-function wireFilters(amplitude: Amp) {
-  window.addEventListener("lfm:filter", (e) => {
-    const f = (e as CustomEvent<Record<string, unknown>>).detail;
-    const set = Object.entries(f).filter(([, v]) => v !== null && v !== "" && v !== false);
-    if (set.length === 0) return;
-    amplitude.track("filter_applied", Object.fromEntries(set));
-  });
+function wireFilters(): () => void {
+  const onFilter = (e: Event) => {
+    const f = (e as CustomEvent<Record<string, string | number | null>>).detail;
+    const set = Object.entries(f).filter(([, v]) => v !== null && v !== "");
+    if (set.length > 0) send("filter_applied", Object.fromEntries(set));
+  };
+  window.addEventListener("lfm:filter", onFilter);
+  return () => window.removeEventListener("lfm:filter", onFilter);
+}
+
+/** Events components raise through `track()` in lib/track. */
+function wireTrack(): () => void {
+  const onTrack = (e: Event) => {
+    const { name, props } = (e as CustomEvent<TrackDetail>).detail;
+    send(name, props);
+  };
+  window.addEventListener(TRACK_EVENT, onTrack);
+  return () => window.removeEventListener(TRACK_EVENT, onTrack);
 }
