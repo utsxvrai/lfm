@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { TRACK_EVENT, type TrackDetail, type TrackProps } from "@/lib/track";
+import { TRACK_EVENT, shouldTrack, type TrackDetail, type TrackProps } from "@/lib/track";
 
 const API_KEY = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY;
 /**
@@ -41,8 +41,9 @@ const ENABLED = Boolean(API_KEY) || DEV_LOG;
 export function Amplitude() {
   const pathname = usePathname();
 
+  // Automated browsers and opted-out visits never load the SDK (lib/track).
   useEffect(() => {
-    if (!ENABLED) return;
+    if (!ENABLED || !shouldTrack()) return;
     load();
     const offs = [wireClicks(), wireFilters(), wireTrack()];
     return () => offs.forEach((off) => off());
@@ -51,7 +52,7 @@ export function Amplitude() {
   /* A route change is a new page view — including client-side navigations,
      which don't reload the document and so fire nothing on their own. */
   useEffect(() => {
-    if (!ENABLED) return;
+    if (!ENABLED || !shouldTrack()) return;
     send("page_viewed", { path: pathname, kind: kindOf(pathname), referrer: document.referrer || null });
     const story = /^\/incidents\/([^/]+)\/?$/.exec(pathname);
     return story ? watchReading(story[1]) : undefined;

@@ -3,7 +3,7 @@ import { Source_Serif_4, Inter } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { Analytics } from "@vercel/analytics/next";
+import { VercelAnalytics } from "@/components/VercelAnalytics";
 import { Amplitude } from "@/components/Amplitude";
 import { FEED_ALTERNATES, SITE } from "@/lib/site";
 
@@ -99,8 +99,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </main>
         <SiteFooter />
         {/* Traffic (free on Hobby, ~1KB). Amplitude adds behaviour on top and
-            only loads when NEXT_PUBLIC_AMPLITUDE_API_KEY is set. */}
-        <Analytics />
+            only loads when NEXT_PUBLIC_AMPLITUDE_API_KEY is set. Both skip
+            automated browsers and ?notrack=1 visits (lib/track). */}
+        <VercelAnalytics />
         <Amplitude />
       </body>
     </html>
